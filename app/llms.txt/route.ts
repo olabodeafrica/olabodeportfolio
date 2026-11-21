@@ -1,4 +1,5 @@
 import { CASE_STUDIES } from '@/data/caseStudies';
+import { LAB_TOOLS } from '@/data/lab';
 import { getAllPosts } from '@/lib/posts';
 import { PERSON, SITE, abs } from '@/lib/site';
 
@@ -23,6 +24,10 @@ ${PERSON.name} is a product leader based in Lagos, Nigeria. This site contains d
 
 ${posts.map(p => `- [${p.title}](${abs(`/blog/${p.slug}`)}): ${p.description}`).join('\n') || '- (none yet)'}
 
+## Lab (interactive AI tools)
+
+${LAB_TOOLS.map(t => `- [${t.title}](${abs(`/lab/${t.slug}`)}): ${t.summary}`).join('\n')}
+
 ## Case studies
 
 ${CASE_STUDIES.map(cs => `- [${cs.title}](${abs(`/work/${cs.slug}`)}): ${cs.summary}`).join('\n')}
@@ -35,6 +40,7 @@ ${PERSON.knowsAbout.map(k => `- ${k}`).join('\n')}
 
 - [Home and about](${SITE.url}): background, skills and certifications
 - [All writing](${abs('/blog')})
+- [Lab](${abs('/lab')})
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
 }

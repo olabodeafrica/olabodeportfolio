@@ -27,6 +27,7 @@ export default function Footer() {
             <h5>More</h5>
             <a href="/#work">Work</a>
             <a href="/blog">Writing</a>
+            <a href="/lab">Lab</a>
             <a href="/#about">About</a>
           </div>
           <div>

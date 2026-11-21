@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { CASE_STUDIES } from '@/data/caseStudies';
+import { LAB_TOOLS } from '@/data/lab';
 import { getAllPosts, getAllTags } from '@/lib/posts';
 import { abs } from '@/lib/site';
 
@@ -13,6 +14,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: abs('/'), lastModified: latest, changeFrequency: 'weekly', priority: 1 },
     { url: abs('/blog'), lastModified: latest, changeFrequency: 'weekly', priority: 0.9 },
+    { url: abs('/lab'), lastModified: LAB_TOOLS.reduce((m, t) => (t.date > m ? t.date : m), ''), changeFrequency: 'weekly', priority: 0.8 },
+    ...LAB_TOOLS.map(t => ({
+      url: abs(`/lab/${t.slug}`),
+      lastModified: t.date,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      images: [abs(`/lab/${t.slug}/opengraph-image`)],
+    })),
     ...posts.map(p => ({
       url: abs(`/blog/${p.slug}`),
       lastModified: p.updated ?? p.date,

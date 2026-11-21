@@ -1,0 +1,107 @@
+/* =========================================================
+   Lab — index + interactive tool pages. Uses tokens from globals.css.
+   ========================================================= */
+.lab { padding-bottom: var(--section-y); }
+.lab__head { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(2rem, 4vw, 3rem); }
+.lab__head--tool { padding-bottom: 2rem; }
+.lab__title {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(2.5rem, 5.6vw, 4.6rem); line-height: 1.04; letter-spacing: -0.025em;
+  max-width: 18ch; margin-bottom: 1.5rem; text-wrap: balance;
+}
+.lab__title--tool { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1rem; }
+.lab__lede { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: var(--ink-2); max-width: 56ch; }
+.lab__back { display: inline-block; font-size: 0.875rem; color: var(--ink-3); margin-bottom: 1.5rem; }
+.lab__back:hover { color: var(--accent-ink); }
+.lab__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.lab__chips li {
+  font-size: 0.8125rem; color: var(--ink-3); background: var(--surface);
+  padding: 0.3rem 0.75rem; border-radius: 999px;
+}
+.lab__more { margin-top: 2.5rem; }
+
+/* Index grid */
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1.25rem; }
+.lab-tile {
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 1.75rem;
+  background: var(--surface); border-radius: var(--radius-lg); color: inherit;
+  transition: background 0.25s var(--ease);
+}
+.lab-tile:hover { background: var(--surface-2); }
+.lab-tile__title { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1.15; }
+.lab-tile__desc { color: var(--ink-2); font-size: 0.975rem; }
+.lab-tile .lab__chips { margin-top: 0.25rem; }
+.lab-tile .lab__chips li { background: var(--bg); }
+.lab-tile .link-arrow { margin-top: auto; }
+.lab-soon { margin-top: 2rem; color: var(--ink-3); font-size: 0.95rem; }
+
+/* Tool card */
+.lab-card {
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 3rem); max-width: 760px; min-height: 300px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.lab-card__title { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; margin-bottom: 0.75rem; }
+.lab-card__text { color: var(--ink-3); max-width: 46ch; margin: 0 auto 1.5rem; }
+.mt-center { text-align: center; }
+.mt-recall .lab-card__text { margin-left: 0; }
+.mt-word {
+  font-family: var(--font-display); font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.2;
+  margin-bottom: 1.5rem; animation: mt-in 0.25s var(--ease);
+}
+@keyframes mt-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.mt-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+.mt-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }
+.mt-dots span.on { background: #7699c8; }
+.mt-count { font-size: 0.875rem; color: var(--ink-3); }
+
+.mt-input {
+  width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem; margin-bottom: 1.25rem; resize: vertical;
+}
+
+/* Results */
+.mt-score { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.1rem); text-align: center; margin-bottom: 1.25rem; }
+.mt-score span { color: #7699c8; font-weight: 600; }
+.mt-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; list-style: none; padding: 0; margin: 0 0 2rem; }
+.mt-chips li {
+  font-family: var(--font-display); font-size: 1.05rem; padding: 0.3rem 0.9rem;
+  border-radius: 999px; border: 1px solid var(--line);
+}
+.mt-chips li.hit { background: var(--surface); border-color: var(--line-strong); color: #3f6b4f; }
+.mt-chips li.miss { color: var(--ink-4); }
+.mt-chips__n { font-family: var(--font-body); font-size: 0.7rem; margin-right: 0.15rem; opacity: 0.7; }
+:root[data-theme='dark'] .mt-chips li.hit { color: #8fc4a0; }
+
+.mt-chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem 1.25rem; margin: 0 0 1.5rem; }
+.mt-chart figcaption { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--ink-3); text-align: center; margin-bottom: 1.25rem; }
+.mt-bars { display: grid; grid-template-columns: repeat(15, 1fr); gap: 0.3rem; align-items: end; }
+.mt-bar { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.mt-bar__fill { width: 100%; height: 6px; border-radius: 3px; background: var(--surface-2); transition: height 0.5s var(--ease); }
+.mt-bar__fill.hit { height: 72px; background: #7699c8; }
+.mt-bar__n { font-size: 0.7rem; color: var(--ink-3); }
+.mt-scale { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 0.9rem; font-size: 0.75rem; color: var(--ink-3); position: relative; padding-top: 0.9rem; }
+.mt-scale__bar { position: absolute; top: 0; left: 0; right: 0; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #a9bedd, var(--surface-2) 30%, var(--surface-2) 70%, #a9bedd); }
+.mt-scale span:nth-child(3) { text-align: center; }
+.mt-scale span:nth-child(4) { text-align: right; }
+
+.mt-insight { background: color-mix(in srgb, #7699c8 8%, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); }
+.mt-insight p { font-family: var(--font-reading); font-size: 1.1rem; line-height: 1.55; margin-bottom: 1rem; }
+.mt-insight p:last-child { margin-bottom: 0; }
+.mt-insight__you { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.mt-insight__tip { color: var(--ink-2); }
+.mt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+.mt-replay { background: none; border: 0; padding: 0; font: inherit; font-size: 0.875rem; color: var(--ink-4); text-decoration: underline; cursor: pointer; }
+.mt-replay:hover { color: var(--ink-2); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .mt-bars { gap: 0.15rem; }
+  .mt-bar__n { font-size: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-word { animation: none; }
+  .mt-bar__fill { transition: none; }
+}
