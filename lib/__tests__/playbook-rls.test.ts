@@ -13,7 +13,8 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 describe.skipIf(!enabled)('Playbook RLS', () => {
-  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+  // describe bodies still execute when skipped, so only build the client when enabled.
+  const admin = (enabled ? createClient(URL, SERVICE, { auth: { persistSession: false } }) : null) as unknown as SupabaseClient;
   const stamp = Date.now();
   const users = [0, 1].map((i) => ({ email: `rls-${stamp}-${i}@example.test`, password: `Pw-${stamp}-${i}-aA1!`, id: '', db: null as unknown as SupabaseClient }));
   let goalId = '', checkinId = '', habitId = '';
