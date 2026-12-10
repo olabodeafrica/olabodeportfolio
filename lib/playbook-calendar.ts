@@ -27,9 +27,22 @@ export function formatYmd(stamp: number): string {
   return new Date(stamp).toISOString().slice(0, 10);
 }
 
+/**
+ * Dev only: PLAYBOOK_DEV_TODAY=YYYY-MM-DD pretends "today" is that date, so the dashboard can be
+ * tested mid-year (see scripts/seed-playbook-test.mjs). Ignored in production builds.
+ */
+function devToday(): string | null {
+  const v = process.env.PLAYBOOK_DEV_TODAY;
+  return process.env.NODE_ENV !== 'production' && v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
 /** Today's calendar date in a given IANA time zone, as 'YYYY-MM-DD'. */
-export function todayInZone(timeZone = 'Africa/Lagos', now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+export function todayInZone(timeZone = 'Africa/Lagos', now?: Date): string {
+  if (!now) {
+    const fake = devToday();
+    if (fake) return fake;
+  }
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now ?? new Date());
 }
 
 function assertWeek(n: number) {

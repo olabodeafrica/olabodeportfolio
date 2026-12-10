@@ -9,7 +9,8 @@
     "lint": "eslint",
     "new-post": "node scripts/new-post.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed:playbook": "node --env-file=.env.local scripts/seed-playbook-test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.2",
