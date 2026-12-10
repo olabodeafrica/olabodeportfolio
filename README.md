@@ -94,9 +94,9 @@ Logic that must stay exact is in `lib/playbook-calendar.ts` (weeks, sprints, rev
 1. **Database.** In the Supabase SQL editor run `supabase/migrations/20261210_playbook_2027.sql`. Tables are prefixed `pb_`; RLS is on for all of them.
 2. **Environment variables.** Copy `.env.example` and fill in the Playbook section. In Vercel add the same values. `ADMIN_USER_ID` must be set: it is what stops buyers reaching `/admin` and `/2027/admin`.
 3. **Supabase Auth → URL Configuration.** Add `https://www.olabode.africa/2027/**` (and `http://localhost:3000/2027/**` for dev) to *Redirect URLs*. Without it, sign-in links fall back to the home page.
-4. **Supabase Auth → Email Templates → Magic Link** (recommended). Make the link work on any browser or device (e.g. an email app's built-in browser):
-   `<a href="{{ .SiteURL }}/2027/auth/callback?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Sign in</a>`
-   Don't paste `{{ .RedirectTo }}` raw if it already contains a query string; use `next=/2027/dashboard` instead. Skip this step and links still work, but only in the browser that requested them.
+4. **Supabase Auth → Email Templates** (recommended). New buyers get the *Confirm signup* template and returning ones get *Magic Link*. Point the button in **both** at the token-hash form, so the link works in any browser (e.g. an email app's built-in one) instead of only the browser that requested it:
+   `{{ .SiteURL }}/2027/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/2027/dashboard`
+   (New users are sent on to onboarding automatically.) Skip this and links still work, but only in the browser that asked for them. These templates are shared with the rest of the Supabase project, so check the admin's own emails still read sensibly.
 5. **Sign-in emails** are sent by Supabase through whatever SMTP you configured under *Authentication → SMTP*.
 6. **Reminder emails** are sent by the app itself. Set `SMTP_USER` and `SMTP_PASS` (a Gmail *App Password*, not your login password).
 7. **Reminder schedule.** Vercel Hobby only runs daily crons, so `.github/workflows/playbook-reminders.yml` calls the endpoint every 15 minutes. Add the GitHub secret `PLAYBOOK_REMINDERS_URL` (`https://www.olabode.africa/api/2027/reminders`); `CRON_SECRET` is shared with the existing sync workflow.
