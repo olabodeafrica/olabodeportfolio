@@ -37,8 +37,9 @@ create table if not exists public.pb_purchases (
   activated_user_id  uuid references auth.users(id) on delete set null,
   created_at         timestamptz not null default now()
 );
-create unique index if not exists pb_purchases_email_idx on public.pb_purchases (email) where email is not null;
-create unique index if not exists pb_purchases_order_idx on public.pb_purchases (order_id) where order_id is not null;
+-- Full (not partial) unique indexes so PostgREST upsert can use them; NULLs never collide in Postgres.
+create unique index if not exists pb_purchases_email_idx on public.pb_purchases (email);
+create unique index if not exists pb_purchases_order_idx on public.pb_purchases (order_id);
 
 create table if not exists public.pb_activation_codes (
   id           uuid primary key default gen_random_uuid(),
