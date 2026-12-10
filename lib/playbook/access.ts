@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js';
+import { redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/admin-auth';
 import { pbAdminClient, pbUserClient } from './db';
 
@@ -51,4 +52,22 @@ export async function getAccess(): Promise<{ user: User | null; activated: boole
   if (!activated) return { user, activated: false, profile: null };
   const { data: profile } = await sb.from('pb_profiles').select('*').eq('id', user.id).maybeSingle();
   return { user, activated: true, profile: (profile as Profile | null) ?? null };
+}
+
+/**
+ * Guard for member pages. Sends visitors to the right place:
+ * signed out → login, not a buyer → waitlist, buyer who has not finished setup → onboarding.
+ */
+export async function requireMember(opts: { onboarded?: boolean } = { onboarded: true }): Promise<{ user: User; profile: Profile }> {
+  const { user, activated, profile } = await getAccess();
+  if (!user) redirect('/2027/login');
+  if (!activated) redirect('/2027/waitlist');
+  if (opts.onboarded !== false && !profile?.onboarded_at) redirect('/2027/onboarding');
+  // Admin testing the app, or a profile row that has not been created yet: make one on the fly.
+  if (!profile) {
+    await ensureProfile(user);
+    const { data } = await (await pbUserClient()).from('pb_profiles').select('*').eq('id', user.id).maybeSingle();
+    return { user, profile: data as Profile };
+  }
+  return { user, profile };
 }

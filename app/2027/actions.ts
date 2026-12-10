@@ -115,3 +115,8 @@ export async function joinWaitlistAction(_prev: FormState, form: FormData): Prom
   }
   return { ok: true, email };
 }
+
+export async function signOutAction() {
+  await (await pbUserClient()).auth.signOut();
+  redirect('/2027');
+}
