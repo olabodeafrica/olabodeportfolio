@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { createClient } from '@/lib/supabase/server';
@@ -7,7 +8,7 @@ import { buildAuthUrl } from '@/lib/google/oauth';
 export async function GET(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
+  if (!isAdmin(user)) {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 

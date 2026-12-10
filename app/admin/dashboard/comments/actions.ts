@@ -1,4 +1,5 @@
 'use server';
+import { isAdmin } from '@/lib/admin-auth';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { AUTHOR_NAME, LIMITS, commentsDb, type CommentStatus } from '@/lib/comments';
@@ -9,7 +10,7 @@ type Result = { ok: true } | { ok: false; error: string };
 async function requireAdmin() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Unauthorized');
+  if (!isAdmin(user)) throw new Error('Unauthorized');
   return user;
 }
 

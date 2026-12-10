@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { commentsConfigured as dbConfigured, commentsDb as db } from '@/lib/comments';
@@ -7,7 +8,7 @@ import { SITE } from '@/lib/site';
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return new NextResponse('Unauthorized', { status: 401 });
+  if (!isAdmin(user)) return new NextResponse('Unauthorized', { status: 401 });
   if (!dbConfigured()) return new NextResponse('Not configured', { status: 503 });
 
   const { data, error } = await db()

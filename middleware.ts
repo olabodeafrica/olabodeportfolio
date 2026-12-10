@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -34,12 +35,12 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Protect all /admin/dashboard routes
-  if (request.nextUrl.pathname.startsWith('/admin/dashboard') && !user) {
+  if (request.nextUrl.pathname.startsWith('/admin/dashboard') && !isAdmin(user)) {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 
   // Redirect logged-in users away from login page
-  if (request.nextUrl.pathname === '/admin' && user) {
+  if (request.nextUrl.pathname === '/admin' && isAdmin(user)) {
     return NextResponse.redirect(new URL('/admin/dashboard', request.url));
   }
 

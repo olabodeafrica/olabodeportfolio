@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { exchangeCodeForToken, fetchGoogleUserInfo } from '@/lib/google/oauth';
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.redirect(new URL('/admin', url.origin));
+  if (!isAdmin(user)) return NextResponse.redirect(new URL('/admin', url.origin));
 
   let token;
   try {

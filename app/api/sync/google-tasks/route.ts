@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient as createServerClient } from '@/lib/supabase/server';
@@ -25,7 +26,7 @@ async function getUserIdForSync(request: Request): Promise<string | null> {
   try {
     const sb = await createServerClient();
     const { data: { user } } = await sb.auth.getUser();
-    if (user) return user.id;
+    if (isAdmin(user)) return user.id;
   } catch {}
   // 3. Otherwise (cron) fall back to the configured admin user id.
   return process.env.ADMIN_USER_ID ?? null;

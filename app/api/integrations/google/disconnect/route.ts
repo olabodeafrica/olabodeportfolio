@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { revokeToken } from '@/lib/google/oauth';
@@ -5,7 +6,7 @@ import { revokeToken } from '@/lib/google/oauth';
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
+  if (!isAdmin(user)) {
     return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
 

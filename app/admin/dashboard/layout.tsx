@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin-auth';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { commentsConfigured, commentsDb } from '@/lib/comments';
@@ -11,7 +12,7 @@ import './admin.css';
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/admin');
+  if (!isAdmin(user)) redirect('/admin');
 
   const newComments = await countNewComments();
 
