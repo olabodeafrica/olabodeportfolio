@@ -111,3 +111,30 @@
   .pb-final { padding: 3rem; }
 }
 @media (prefers-reduced-motion: reduce) { .pb *, .pb *::before, .pb *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- auth pages & forms ---------- */
+.pb-auth { max-width: 32rem; padding: 2rem 0 1rem; }
+.pb-auth h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.pb-auth__lede { margin-top: 0.75rem; color: var(--ink-soft); }
+.pb-auth__sub { font-size: 1.3rem; margin-top: 2.5rem; }
+.pb-form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.pb-form label { display: grid; gap: 0.35rem; font-weight: 500; font-size: 0.95rem; }
+.pb-form input:not([type='checkbox']), .pb-form select, .pb-form textarea {
+  width: 100%; min-height: 52px; padding: 0.7rem 0.9rem; border-radius: 12px;
+  border: 2px solid var(--field); background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem var(--body);
+}
+.pb-form textarea { min-height: 96px; resize: vertical; }
+.pb-form input:focus, .pb-form select:focus, .pb-form textarea:focus { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.pb-check { display: flex !important; grid-template-columns: none; gap: 0.75rem; align-items: flex-start; font-weight: 400 !important; }
+.pb-check input { width: 24px; height: 24px; margin-top: 2px; flex: none; accent-color: var(--green); }
+.pb-more summary { cursor: pointer; font-weight: 500; min-height: 44px; display: flex; align-items: center; color: var(--blue); }
+.pb-more label { margin-top: 0.5rem; }
+.pb-fine { font-size: 0.9rem; color: var(--ink-soft); }
+.pb-fine a, .pb-linkbtn { color: var(--blue); }
+.pb-linkbtn { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.pb-error { background: #fbe9e4; border: 1px solid #c4532f; color: #7a2a12; padding: 0.8rem 1rem; border-radius: 12px; margin-top: 1rem; }
+.pb-form .pb-error { margin-top: 0; }
+.pb-notice { background: var(--paper); border: 1px solid var(--rule); border-left: 6px solid var(--green); border-radius: 14px; padding: 1.25rem; margin-top: 1.5rem; }
+.pb-notice h2 { font-size: 1.3rem; margin-bottom: 0.4rem; }
+.pb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
+import { PbFooter, PbHeader } from '@/components/playbook/PbShell';
 import TrackedLink from '@/components/playbook/TrackedLink';
 import { PB_DESCRIPTION, PB_TAGLINE, PB_TITLE, SELAR_URL } from '@/lib/playbook-config';
 import { abs } from '@/lib/site';
@@ -68,13 +69,10 @@ export default function PlaybookLanding() {
       />
 
       <div className="pb-wrap">
-        <header className="pb-top">
-          <Link href="/2027" className="pb-brand">2027 <span>Playbook</span></Link>
-          <nav className="pb-top__nav" aria-label="Playbook">
-            <Link href="/2027/login">Sign in</Link>
-            <Link href="/2027/register" className="pb-btn pb-btn--sm pb-btn--ink">Activate</Link>
-          </nav>
-        </header>
+        <PbHeader>
+          <Link href="/2027/login">Sign in</Link>
+          <Link href="/2027/register" className="pb-btn pb-btn--sm pb-btn--ink">Activate</Link>
+        </PbHeader>
 
         <main id="main">
           <section className="pb-hero" aria-labelledby="hero-title">
@@ -155,14 +153,7 @@ export default function PlaybookLanding() {
           </section>
         </main>
 
-        <footer className="pb-foot">
-          <div className="pb-foot__row">
-            <span>By Olabode Ogunfuye</span>
-            <span>
-              <Link href="/2027/privacy">Privacy</Link> &nbsp;·&nbsp; <Link href="/">Back to olabode.africa</Link>
-            </span>
-          </div>
-        </footer>
+        <PbFooter />
       </div>
     </>
   );

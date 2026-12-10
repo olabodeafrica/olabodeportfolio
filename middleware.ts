@@ -13,6 +13,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(callback);
   }
 
+  // Without Supabase configured (e.g. a fresh local checkout) there is no session to refresh.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return request.nextUrl.pathname.startsWith('/admin/dashboard')
+      ? NextResponse.redirect(new URL('/admin', request.url))
+      : NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -51,6 +58,8 @@ export const config = {
   matcher: [
     '/admin',
     '/admin/dashboard/:path*',
+    // Playbook app pages: keeps the Supabase session fresh (the landing page itself is skipped).
+    '/2027/:path+',
     // Only home-page requests carrying an auth code; normal visits skip the proxy entirely.
     { source: '/', has: [{ type: 'query', key: 'code' }] },
   ],
