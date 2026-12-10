@@ -45,7 +45,7 @@ const FAQ = [
   { q: 'I am outside Nigeria. Is it still useful?', a: 'Yes. The Nigerian holidays are marked for those who need them, and everything else is universal. In the dashboard you can set your own currency and time zone. Selar shows the payment options available in your country at checkout.' },
   { q: 'It is already February (or later). Is it too late?', a: 'No. Start with the current week and skip the past. The Playbook runs on weekly resets, not a perfect January. If you step away for a while, the dashboard welcomes you back without a list of missed weeks.' },
   { q: 'Is it faith-friendly?', a: 'Yes. "Faith & Inner Life" is one of the eight life areas. Use it in the way that fits your faith, or simply as space for reflection.' },
-  { q: 'Who gets the dashboard?', a: 'Everyone who buys the Playbook. Activate it with the email you purchased with, or with the order code from your delivery message.' },
+  { q: 'Who gets the dashboard?', a: 'Everyone who buys the Playbook. Activate it with the email you purchased with, or with an order code if I sent you one.' },
 ];
 
 export default function PlaybookLanding() {

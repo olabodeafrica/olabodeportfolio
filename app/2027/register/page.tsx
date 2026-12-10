@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <PbAuthPage title="Activate your dashboard" lede="Use the email you bought with, or the order code from your Selar delivery message. We will email you a link to confirm it is you.">
+    <PbAuthPage title="Activate your dashboard" lede="Use the email you bought with, or an order code if I sent you one. We will email you a link to confirm it is you.">
       <RegisterForm />
     </PbAuthPage>
   );

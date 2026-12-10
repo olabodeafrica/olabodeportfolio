@@ -41,7 +41,7 @@ export async function registerAction(_prev: FormState, form: FormData): Promise<
       : null;
     if (!hit) {
       if (!(await allow('code_fail', ip, 8, HOUR))) return TOO_MANY;
-      return { error: 'That code did not work. Check it against your Selar delivery message, or leave it blank to use your purchase email.', email };
+      return { error: 'That code did not work. Check it against the message I sent you, or leave it blank to use your purchase email.', email };
     }
     purchaseId = hit.purchase_id;
     // Tie the purchase to this email so the verified link can activate it (unless that email already owns another purchase).

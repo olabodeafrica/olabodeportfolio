@@ -103,11 +103,13 @@ Logic that must stay exact is in `lib/playbook-calendar.ts` (weeks, sprints, rev
 
 ### Activating buyers
 
-All three routes end in the same place: the buyer signs up at `/2027/register`, confirms their email by link, and lands in onboarding. People who haven't bought are sent to a Selar link and the waitlist; no account is created for them.
+Selar has no documented webhook or API, so each sale has to reach `pb_purchases` by one of the routes below. All of them end in the same place: the buyer signs up at `/2027/register`, confirms their email by link, and lands in onboarding. Anyone without a matching purchase is sent to `/2027/waitlist`, which tells recent buyers to wait a few minutes or email you; no account is created for them.
 
-- **Purchase email.** `/2027/admin` → *Import Selar sales* → upload the sales CSV. Needs an email column; name, order id and date columns are matched loosely by header. Rows are upserted by email, so re-importing is safe. Skipped rows are listed with the reason.
-- **Order code.** `/2027/admin` → *Order codes* → generate. Paste a code (e.g. `PLAY-7K2F-9QX4`) into the Selar delivery message. Codes are shown once and stored only as hashes. Each works for one buyer.
-- **Webhook (optional).** Selar doesn't document a webhook or API for new orders. If you connect Zapier's Selar "New Sale" trigger, point a webhook step at `POST /api/2027/webhook/purchase` with header `Authorization: Bearer $PLAYBOOK_WEBHOOK_SECRET` and JSON `{ "email", "name", "order_id", "purchased_at" }`. An `x-playbook-signature` HMAC-SHA256 header is also accepted.
+Recommended: Zapier as the main route, a weekly CSV import as a safety net, codes for support cases.
+
+- **CSV import (manual).** `/2027/admin` → *Import Selar sales* → upload the sales CSV. Needs an email column; name, order id and date columns are matched loosely by header. Rows are upserted by email, so re-importing is safe. Skipped rows are listed with the reason. Buyers who try to activate before the next import land on the waitlist page.
+- **Order code (one-off).** `/2027/admin` → *Order codes* → generate, then send it to one buyer yourself (e.g. they paid with another email, a gift, a support request). Codes look like `PLAY-7K2F-9QX4`, are shown once, stored only as hashes, and work for **one** person. Don't paste a code into the Selar delivery message: every buyer gets that message, and only the first could use it.
+- **Zapier (automatic, recommended).** Trigger: Selar → *New Sale*. Action: Webhooks by Zapier → *POST* to `https://www.olabode.africa/api/2027/webhook/purchase`, header `Authorization: Bearer $PLAYBOOK_WEBHOOK_SECRET` and JSON `{ "email", "name", "order_id", "purchased_at" }` mapped from the Selar fields. Repeated deliveries are safe (upsert by email). An `x-playbook-signature` HMAC-SHA256 header is also accepted. Zapier webhooks need a plan that includes them.
 
 ### Reminders
 

@@ -42,7 +42,7 @@ export default async function PlaybookAdmin() {
         <ImportForm />
 
         <h2 className="pb-auth__sub">Order codes</h2>
-        <p className="pb-auth__lede">One-time codes for your Selar delivery message. Each works for one buyer.</p>
+        <p className="pb-auth__lede">One-time codes to send a buyer personally (a different email, a gift, a support case). Each works for one person, so never paste one into the Selar delivery message.</p>
         <CodesForm />
 
         <h2 className="pb-auth__sub">Latest buyers</h2>
