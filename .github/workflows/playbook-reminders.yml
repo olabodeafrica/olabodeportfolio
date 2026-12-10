@@ -1,0 +1,35 @@
+name: Playbook weekly reminders
+
+# Vercel's free (Hobby) plan only runs cron jobs once a day, so a 15-minute schedule lives here,
+# the same way sync-google-tasks.yml does. GitHub may start runs a few minutes late; the endpoint
+# allows for that and its send log guarantees one email per person per week.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Dry run (list who would be emailed; send nothing)'
+        type: boolean
+        default: true
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call reminders endpoint
+        env:
+          REMINDERS_URL: ${{ secrets.PLAYBOOK_REMINDERS_URL }}   # e.g. https://www.olabode.africa/api/2027/reminders
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry && '1' || '' }}
+        run: |
+          if [ -z "$REMINDERS_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::PLAYBOOK_REMINDERS_URL or CRON_SECRET secret is not set"
+            exit 1
+          fi
+          url="$REMINDERS_URL"
+          if [ -n "$DRY" ]; then url="$url?dry=1"; fi
+          curl --silent --show-error --fail-with-body --max-time 60 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" "$url"
+          echo

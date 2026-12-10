@@ -58,9 +58,9 @@ export async function getAccess(): Promise<{ user: User | null; activated: boole
  * Guard for member pages. Sends visitors to the right place:
  * signed out → login, not a buyer → waitlist, buyer who has not finished setup → onboarding.
  */
-export async function requireMember(opts: { onboarded?: boolean } = { onboarded: true }): Promise<{ user: User; profile: Profile }> {
+export async function requireMember(opts: { onboarded?: boolean; next?: string } = { onboarded: true }): Promise<{ user: User; profile: Profile }> {
   const { user, activated, profile } = await getAccess();
-  if (!user) redirect('/2027/login');
+  if (!user) redirect(opts.next ? `/2027/login?next=${encodeURIComponent(opts.next)}` : '/2027/login');
   if (!activated) redirect('/2027/waitlist');
   if (opts.onboarded !== false && !profile?.onboarded_at) redirect('/2027/onboarding');
   // Admin testing the app, or a profile row that has not been created yet: make one on the fly.

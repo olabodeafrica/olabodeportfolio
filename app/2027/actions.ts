@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { pbAdminClient, pbConfigured, pbUserClient } from '@/lib/playbook/db';
 import { hashCode, normalizeCode, normalizeEmail } from '@/lib/playbook/codes';
-import { requestOrigin } from '@/lib/playbook/origin';
+import { requestOrigin, safeNext } from '@/lib/playbook/origin';
 import { HOUR, allow, clientIp } from '@/lib/playbook/rate-limit';
 
 export type FormState = { error?: string; sent?: boolean; email?: string; ok?: boolean };
@@ -82,7 +82,7 @@ export async function loginLinkAction(_prev: FormState, form: FormData): Promise
   const origin = await requestOrigin();
   const { error } = await sb.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false, emailRedirectTo: `${origin}/2027/auth/callback?next=/2027/dashboard` },
+    options: { shouldCreateUser: false, emailRedirectTo: `${origin}/2027/auth/callback?next=${encodeURIComponent(safeNext(str(form.get('next'), 200)))}` },
   });
   if (error) console.warn('[playbook] login link not sent:', error.message); // unknown email lands here; do not reveal it
   return { sent: true, email };
@@ -99,7 +99,7 @@ export async function loginPasswordAction(_prev: FormState, form: FormData): Pro
   const sb = await pbUserClient();
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return { error: 'That email and password do not match. You can also sign in with an email link.', email };
-  redirect('/2027/dashboard');
+  redirect(safeNext(str(form.get('next'), 200)));
 }
 
 export async function joinWaitlistAction(_prev: FormState, form: FormData): Promise<FormState> {

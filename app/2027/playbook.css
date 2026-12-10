@@ -219,3 +219,13 @@
 .pb-savebar .is-error { color: #7a2a12; font-weight: 600; }
 .pb-back { margin-top: 1rem; }
 .pb-habits .pb-habit { border: 0; padding: 0; background: none; }
+
+/* settings & legal */
+.pb-settings__h1 { font-size: clamp(1.8rem, 6vw, 2.4rem); }
+.pb-btn--danger { background: #a3321c; border-color: #a3321c; color: #fff; }
+.pb-danger { border: 1px solid #c4532f; border-radius: var(--radius); padding: 1rem; background: #fff6f3; }
+.pb-legal h2 { font-size: 1.25rem; margin-top: 2rem; }
+.pb-legal p, .pb-legal ul { margin-top: 0.6rem; }
+.pb-legal ul { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.pb-legal a { color: var(--blue); }
+.pb-legal { max-width: 40rem; }

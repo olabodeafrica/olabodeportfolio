@@ -18,7 +18,7 @@ export default async function WeekPage({ params }: { params: Promise<{ n: string
   if (!/^\d{1,2}$/.test(raw) || Number(raw) > 52) notFound();
   const week = Number(raw);
 
-  const { user, profile } = await requireMember();
+  const { user, profile } = await requireMember({ next: `/2027/week/${week}` });
   const today = todayInZone(profile.timezone);
   const now = currentWeek(today);
   if (week > now) redirect(`/2027/week/${now}`); // future weeks are not open yet

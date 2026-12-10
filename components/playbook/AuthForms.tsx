@@ -59,7 +59,7 @@ export function RegisterForm() {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [mode, setMode] = useState<'link' | 'password'>('link');
   const [linkState, linkAction, linkPending] = useActionState(loginLinkAction, initial);
   const [pwState, pwAction, pwPending] = useActionState(loginPasswordAction, initial);
@@ -69,6 +69,7 @@ export function LoginForm() {
     <>
       {mode === 'link' ? (
         <form action={linkAction} className="pb-form" noValidate>
+          <input type="hidden" name="next" value={next ?? ''} />
           <Error message={linkState.error} />
           <label>Email
             <input name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={linkState.email} />
@@ -77,6 +78,7 @@ export function LoginForm() {
         </form>
       ) : (
         <form action={pwAction} className="pb-form" noValidate>
+          <input type="hidden" name="next" value={next ?? ''} />
           <Error message={pwState.error} />
           <label>Email
             <input name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={pwState.email} />
