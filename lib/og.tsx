@@ -6,7 +6,8 @@ import { join } from 'node:path';
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = 'image/png';
 
-const C = { bg: '#faf9f5', ink: '#141413', ink3: '#5e5d59', line: '#e3dfd3', accent: '#d97757', oat: '#f0eee6' };
+const BASE = { bg: '#faf9f5', ink: '#141413', ink3: '#5e5d59', line: '#e3dfd3', accent: '#d97757', oat: '#f0eee6' };
+const C = BASE; // type source for CardProps.theme
 
 let fontsPromise: Promise<{ name: string; data: Buffer; weight: 400 | 500; style: 'normal' }[]> | null = null;
 function loadFonts() {
@@ -25,6 +26,7 @@ type CardProps = {
   title: string;
   footer?: string; // e.g. "31 Oct 2026 · 19 min read"
   section?: string; // "Writing" | "Case study" | …
+  theme?: Partial<typeof C>; // palette override, e.g. the 2027 Playbook
 };
 
 function titleSize(title: string) {
@@ -34,8 +36,9 @@ function titleSize(title: string) {
   return 84;
 }
 
-export async function renderOgCard({ eyebrow, title, footer, section }: CardProps) {
+export async function renderOgCard({ eyebrow, title, footer, section, theme }: CardProps) {
   const fonts = await loadFonts();
+  const C = { ...BASE, ...theme };
   return new ImageResponse(
     (
       <div

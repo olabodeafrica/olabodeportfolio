@@ -15,12 +15,16 @@ function pageType(path: string): string {
   if (path.startsWith('/blog/tag/')) return 'topic';
   if (path.startsWith('/blog/')) return 'post';
   if (path.startsWith('/work/')) return 'case_study';
+  if (path === '/2027') return 'playbook';
   return 'other';
 }
 
 export default function Clarity() {
   const pathname = usePathname() ?? '/';
-  const isAdmin = pathname.startsWith('/admin');
+  // Private areas are never recorded: admin, and the signed-in Playbook app (goals, habits, money figures).
+  // Only the public Playbook pages (landing, privacy) are tracked.
+  const isPrivatePlaybook = pathname.startsWith('/2027/') && pathname !== '/2027/privacy';
+  const isAdmin = pathname.startsWith('/admin') || isPrivatePlaybook;
 
   // Tag each page view so recordings and heatmaps can be filtered by page type and slug.
   useEffect(() => {

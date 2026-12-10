@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: abs('/'), lastModified: latest, changeFrequency: 'weekly', priority: 1 },
     { url: abs('/blog'), lastModified: latest, changeFrequency: 'weekly', priority: 0.9 },
     { url: abs('/lab'), lastModified: LAB_TOOLS.reduce((m, t) => (t.date > m ? t.date : m), ''), changeFrequency: 'weekly', priority: 0.8 },
+    { url: abs('/2027'), changeFrequency: 'monthly', priority: 0.8 },
     ...LAB_TOOLS.map(t => ({
       url: abs(`/lab/${t.slug}`),
       lastModified: t.date,

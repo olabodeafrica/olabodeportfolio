@@ -35,6 +35,7 @@ export default function Nav() {
   const pathname = usePathname();
   const inBlog = pathname?.startsWith('/blog') ?? false;
   const inLab = pathname?.startsWith('/lab') ?? false;
+  const inPlaybook = pathname?.startsWith('/2027') ?? false;
 
   // The layout's inline script has already applied the stored theme; sync state to it.
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function Nav() {
           <a href="/#work" onClick={() => setOpen(false)}>Work</a>
           <Link href="/blog" className={inBlog ? 'active' : undefined} onClick={() => setOpen(false)}>Writing</Link>
           <Link href="/lab" className={inLab ? 'active' : undefined} onClick={() => setOpen(false)}>Lab</Link>
+          <Link href="/2027" className={inPlaybook ? 'active' : undefined} onClick={() => setOpen(false)}>2027 Playbook</Link>
           <a href="/#about" onClick={() => setOpen(false)}>About</a>
           <button
             type="button"
