@@ -78,3 +78,46 @@ This creates `content/blog/<slug>.mdx` as a **draft**, plus `public/blog/<slug>/
 - **Supabase SQL:** run each file in `supabase/migrations/` once (comments, subscribers).
 - **Vercel env vars:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Optional: `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` (verification codes from Search Console / Bing Webmaster Tools; the site adds the meta tags).
 - **Google Search Console** and **Bing Webmaster Tools:** verify the domain and submit `https://www.olabode.africa/sitemap.xml`.
+
+
+---
+
+## The 2027 Life Playbook (`/2027`)
+
+Landing page and companion web app for the 177-page Playbook PDF sold on Selar. Public: `/2027`, `/2027/privacy`, `/2027/register`, `/2027/login`.
+Buyers only: `/2027/onboarding`, `/2027/dashboard`, `/2027/week/[n]`, `/2027/settings`. You only: `/2027/admin`.
+
+Logic that must stay exact is in `lib/playbook-calendar.ts` (weeks, sprints, review weeks) and `lib/playbook/metrics.ts` (progress, forgiving streak, Fresh Start), both unit-tested: `npm test`.
+
+### One-time setup
+
+1. **Database.** In the Supabase SQL editor run `supabase/migrations/20261210_playbook_2027.sql`. Tables are prefixed `pb_`; RLS is on for all of them.
+2. **Environment variables.** Copy `.env.example` and fill in the Playbook section. In Vercel add the same values. `ADMIN_USER_ID` must be set: it is what stops buyers reaching `/admin` and `/2027/admin`.
+3. **Supabase Auth → URL Configuration.** Add `https://www.olabode.africa/2027/**` (and `http://localhost:3000/2027/**` for dev) to *Redirect URLs*. Without it, sign-in links fall back to the home page.
+4. **Supabase Auth → Email Templates → Magic Link** (recommended). Make the link work on any browser or device (e.g. an email app's built-in browser):
+   `<a href="{{ .SiteURL }}/2027/auth/callback?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Sign in</a>`
+   Don't paste `{{ .RedirectTo }}` raw if it already contains a query string; use `next=/2027/dashboard` instead. Skip this step and links still work, but only in the browser that requested them.
+5. **Sign-in emails** are sent by Supabase through whatever SMTP you configured under *Authentication → SMTP*.
+6. **Reminder emails** are sent by the app itself. Set `SMTP_USER` and `SMTP_PASS` (a Gmail *App Password*, not your login password).
+7. **Reminder schedule.** Vercel Hobby only runs daily crons, so `.github/workflows/playbook-reminders.yml` calls the endpoint every 15 minutes. Add the GitHub secret `PLAYBOOK_REMINDERS_URL` (`https://www.olabode.africa/api/2027/reminders`); `CRON_SECRET` is shared with the existing sync workflow.
+
+### Activating buyers
+
+All three routes end in the same place: the buyer signs up at `/2027/register`, confirms their email by link, and lands in onboarding. People who haven't bought are sent to a Selar link and the waitlist; no account is created for them.
+
+- **Purchase email.** `/2027/admin` → *Import Selar sales* → upload the sales CSV. Needs an email column; name, order id and date columns are matched loosely by header. Rows are upserted by email, so re-importing is safe. Skipped rows are listed with the reason.
+- **Order code.** `/2027/admin` → *Order codes* → generate. Paste a code (e.g. `PLAY-7K2F-9QX4`) into the Selar delivery message. Codes are shown once and stored only as hashes. Each works for one buyer.
+- **Webhook (optional).** Selar doesn't document a webhook or API for new orders. If you connect Zapier's Selar "New Sale" trigger, point a webhook step at `POST /api/2027/webhook/purchase` with header `Authorization: Bearer $PLAYBOOK_WEBHOOK_SECRET` and JSON `{ "email", "name", "order_id", "purchased_at" }`. An `x-playbook-signature` HMAC-SHA256 header is also accepted.
+
+### Reminders
+
+`POST /api/2027/reminders` (Bearer `CRON_SECRET`). Add `?dry=1`, or set `PLAYBOOK_REMINDERS_DRY_RUN=true`, to list who *would* be emailed without sending or logging anything (the GitHub workflow's "Run workflow" button defaults to dry). A reminder is due from the user's chosen time until 60 minutes later, in their own time zone, to tolerate GitHub starting runs late. `pb_reminder_log` has one row per user per week, claimed before sending, so overlapping runs can't double-send. Nothing is sent before onboarding is finished, without consent, after unsubscribing, or outside the Playbook year.
+
+### Tests
+
+`npm test` runs the unit tests. The RLS isolation test needs a throwaway Supabase project with the migration applied; it skips otherwise:
+`PLAYBOOK_RLS_TEST=1 NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_ANON_KEY=… SUPABASE_SERVICE_ROLE_KEY=… npm test`
+
+### Mastermind circles (v2)
+
+Tables and RLS policies exist; the UI is hidden behind `CIRCLES_ENABLED` (default off). Before building it, note that check-ins hold money figures and RLS gives members no access to other people's `pb_checkins`; shared summaries must come from a view or function that leaves money out.
