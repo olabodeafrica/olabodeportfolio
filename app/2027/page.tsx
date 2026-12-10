@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
@@ -76,26 +77,40 @@ export default function PlaybookLanding() {
 
         <main id="main">
           <section className="pb-hero" aria-labelledby="hero-title">
-            <p className="pb-eyebrow">A planner and dashboard for 2027</p>
-            <h1 id="hero-title">{PB_TITLE}</h1>
-            <p className="pb-hero__tag">{PB_TAGLINE}</p>
-            <p className="pb-hero__lede">
-              A 177-page fillable planner, plus a private dashboard that tracks your Big 3 goals,
-              habit streaks and a 15-minute weekly check-in all year.
-            </p>
-            <div className="pb-hero__cta">
-              <TrackedLink event="playbook_buy_click" href={SELAR_URL} className="pb-btn pb-btn--primary" external>
-                Get the Playbook
-              </TrackedLink>
-              <TrackedLink event="playbook_activate_click" href="/2027/register" className="pb-btn">
-                Activate my dashboard
-              </TrackedLink>
+            <div className="pb-hero__grid">
+              <div>
+                <p className="pb-eyebrow">A planner and dashboard for 2027</p>
+                <h1 id="hero-title">{PB_TITLE}</h1>
+                <p className="pb-hero__tag">{PB_TAGLINE}</p>
+                <p className="pb-hero__lede">
+                  A 177-page fillable planner, plus a private dashboard that tracks your Big 3 goals,
+                  habit streaks and a 15-minute weekly check-in all year.
+                </p>
+                <div className="pb-hero__cta">
+                  <TrackedLink event="playbook_buy_click" href={SELAR_URL} className="pb-btn pb-btn--primary" external>
+                    Get the Playbook
+                  </TrackedLink>
+                  <TrackedLink event="playbook_activate_click" href="/2027/register" className="pb-btn">
+                    Activate my dashboard
+                  </TrackedLink>
+                </div>
+                <p className="pb-hero__note">Already bought it? Activate your dashboard with your purchase email or order code.</p>
+              </div>
+              <figure className="pb-cover">
+                <span className="pb-cover__book">
+                  <Image
+                    src="/2027/cover.jpg"
+                    alt="Cover of The 2027 Life Playbook by Olabode: Plan it. Live it. Track it. The guided planner and workbook for ambitious Africans."
+                    width={1055}
+                    height={1491}
+                    sizes="(min-width: 960px) 22rem, 80vw"
+                    priority
+                  />
+                </span>
+                <figcaption>177-page fillable PDF</figcaption>
+              </figure>
             </div>
-            <p className="pb-hero__note">Already bought it? Activate your dashboard with your purchase email or order code.</p>
-            <div className="pb-stripe" aria-hidden="true">
-              <i style={{ background: 'var(--terracotta)' }} /><i style={{ background: 'var(--saffron)' }} />
-              <i style={{ background: 'var(--green)' }} /><i style={{ background: 'var(--blue)' }} /><i style={{ background: 'var(--plum)' }} />
-            </div>
+            <span className="pb-kente pb-kente--lg" aria-hidden="true" />
           </section>
 
           <section className="pb-sec" aria-labelledby="build-title">
@@ -122,13 +137,34 @@ export default function PlaybookLanding() {
           <section className="pb-sec" aria-labelledby="dash-title">
             <h2 id="dash-title">The dashboard</h2>
             <p className="pb-sec__lede">Your PDF is where you think. The dashboard is where you keep score.</p>
-            <ul className="pb-list pb-list--2">
-              {DASH.map(i => <li key={i.t}><strong>{i.t}</strong>{i.d}</li>)}
-              <li>
-                <strong>Mastermind circles <span className="pb-badge">Coming soon</span></strong>
-                Share your weekly wins with a small accountability group.
-              </li>
-            </ul>
+            <div className="pb-dash-sec">
+              <ul className="pb-list pb-list--2">
+                {DASH.map(i => <li key={i.t}><strong>{i.t}</strong>{i.d}</li>)}
+                <li>
+                  <strong>Mastermind circles <span className="pb-badge">Coming soon</span></strong>
+                  Share your weekly wins with a small accountability group.
+                </li>
+              </ul>
+              {/* Decorative preview: example numbers, not real data. */}
+              <div className="pb-peek" aria-hidden="true">
+                <div className="pb-peek__head"><span>Week 12 · Sprint 1</span><b>Your Big 3</b></div>
+                {[
+                  { area: 'Money', goal: 'Save ₦1.2m', pct: 42, c: 'var(--green)' },
+                  { area: 'Health', goal: 'Run 10km', pct: 65, c: 'var(--blue)' },
+                  { area: 'Career', goal: 'Ship 4 projects', pct: 25, c: 'var(--terracotta)' },
+                ].map(g => (
+                  <div className="pb-peek__goal" key={g.area}>
+                    <div><span>{g.area}</span><b>{g.goal}</b></div>
+                    <em>{g.pct}%</em>
+                    <i><i style={{ width: `${g.pct}%`, background: g.c }} /></i>
+                  </div>
+                ))}
+                <div className="pb-peek__days">
+                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className={i < 4 && i !== 2 ? 'is-on' : undefined}>{d}</span>)}
+                </div>
+                <p>Morning walk · 3 of 4 this week</p>
+              </div>
+            </div>
           </section>
 
           <section className="pb-sec" aria-labelledby="faq-title">
@@ -144,7 +180,8 @@ export default function PlaybookLanding() {
           </section>
 
           <section className="pb-final" aria-labelledby="final-title">
-            <h2 id="final-title">Make 2027 the year you kept score.</h2>
+            <span className="pb-kente" aria-hidden="true" />
+            <h2 id="final-title">Make <em>2027</em> the year you kept score.</h2>
             <p>Start this week. It takes fifteen minutes.</p>
             <div className="pb-hero__cta">
               <TrackedLink event="playbook_buy_click" href={SELAR_URL} className="pb-btn pb-btn--primary" external>Get the Playbook</TrackedLink>

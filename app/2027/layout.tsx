@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo_Black, Fira_Sans } from 'next/font/google';
 import './playbook.css';
 
-// Fonts load only for /2027 routes, so the rest of the portfolio is unaffected.
-const archivo = Archivo_Black({ weight: '400', subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
-const fira = Fira_Sans({ weight: ['400', '500', '600'], subsets: ['latin'], variable: '--font-fira', display: 'swap' });
+// Fonts come from the root layout (Source Serif 4 + DM Sans), so the Playbook matches the portfolio.
 
 export const metadata: Metadata = {
   manifest: '/2027/manifest.webmanifest',
@@ -12,8 +9,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: '2027 Playbook', statusBarStyle: 'default' },
 };
 
-export const viewport: Viewport = { themeColor: '#FBF6EE', colorScheme: 'light' };
+export const viewport: Viewport = { themeColor: '#faf9f5', colorScheme: 'light' };
 
 export default function PlaybookLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`pb ${archivo.variable} ${fira.variable}`}>{children}</div>;
+  return <div className="pb">{children}</div>;
 }

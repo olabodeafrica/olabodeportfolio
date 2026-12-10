@@ -3,7 +3,10 @@ import Link from 'next/link';
 export function PbHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="pb-top">
-      <Link href="/2027" className="pb-brand">2027 <span>Playbook</span></Link>
+      <span className="pb-brand">
+        <Link href="/">Olabode</Link>
+        <Link href="/2027"><span>2027 Playbook</span></Link>
+      </span>
       <nav className="pb-top__nav" aria-label="Playbook">{children}</nav>
     </header>
   );

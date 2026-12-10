@@ -11,8 +11,8 @@ export function GET() {
     start_url: '/2027/dashboard',
     scope: '/2027/',
     display: 'standalone',
-    background_color: '#FBF6EE',
-    theme_color: '#FBF6EE',
+    background_color: '#faf9f5',
+    theme_color: '#faf9f5',
     icons: [
       { src: '/2027/icons/192', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/2027/icons/512', sizes: '512x512', type: 'image/png', purpose: 'any' },
