@@ -215,3 +215,25 @@ describe('number helpers', () => {
     expect(Number.isNaN(parseNumber('abc'))).toBe(true);
   });
 });
+
+import { signTicket, verifyTicket } from '../playbook/ticket';
+
+describe('sign-in tickets', () => {
+  const t = { e: 'ada@gmail.com', x: Date.now() + 60_000, n: '/2027/onboarding' };
+  it('round-trips a valid ticket', () => {
+    expect(verifyTicket(signTicket(t, 'k'), 'k')).toEqual(t);
+  });
+  it('rejects expired, tampered, wrong-key and malformed tickets', () => {
+    expect(verifyTicket(signTicket({ ...t, x: Date.now() - 1 }, 'k'), 'k')).toBeNull();
+    const good = signTicket(t, 'k');
+    const [body, sig] = good.split('.');
+    const forged = Buffer.from(JSON.stringify({ ...t, e: 'evil@x.com' })).toString('base64url');
+    expect(verifyTicket(`${forged}.${sig}`, 'k')).toBeNull();
+    expect(verifyTicket(`${body}.${sig.slice(0, -2)}AA`, 'k')).toBeNull();
+    expect(verifyTicket(good, 'other')).toBeNull();
+    expect(verifyTicket('garbage', 'k')).toBeNull();
+    expect(verifyTicket('', 'k')).toBeNull();
+    expect(verifyTicket(null, 'k')).toBeNull();
+    expect(verifyTicket(good, '')).toBeNull();
+  });
+});

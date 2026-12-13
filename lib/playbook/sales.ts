@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SITE } from '@/lib/site';
-import { mailerConfigured, sendMail } from './mailer';
+import { mailerConfigured } from './mailer';
+import { sendSignInEmail } from './signin';
 import { maskEmail } from './stamp';
 import type { SelarSale } from './selar';
 
@@ -11,34 +12,14 @@ export async function logSync(db: SupabaseClient, source: 'webhook' | 'csv', sta
   } catch { /* table missing or database down */ }
 }
 
-/** The buyer's one-tap sign-in link (works in any browser), plus a plain fallback if it has expired. */
-async function activationLinks(db: SupabaseClient, email: string) {
-  const fallback = `${SITE.url}/2027/register?email=${encodeURIComponent(email)}`;
-  try {
-    const { data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email });
-    const token = data?.properties?.hashed_token;
-    if (error || !token) return { oneTap: fallback, fallback };
-    return { oneTap: `${SITE.url}/2027/auth/callback?token_hash=${encodeURIComponent(token)}&type=email&next=/2027/onboarding`, fallback };
-  } catch {
-    return { oneTap: fallback, fallback };
-  }
-}
-
+/** "Activate your 2027 dashboard": our own email, link valid for 3 days (buyers often open it hours later). */
 export async function sendActivationEmail(db: SupabaseClient, sale: Pick<SelarSale, 'email' | 'name'>) {
-  const { oneTap, fallback } = await activationLinks(db, sale.email);
-  const first = sale.name?.split(/\s+/)[0] ?? '';
-  const hi = first ? `Hi ${first},` : 'Hi,';
-  await sendMail({
-    to: sale.email,
+  await sendSignInEmail(db, {
+    email: sale.email, origin: SITE.url, next: '/2027/onboarding', ttlMs: 3 * 86_400_000, withCode: false, name: sale.name,
     subject: 'Activate your 2027 dashboard',
-    text: `${hi}\n\nThank you for getting The 2027 Life Playbook. Your dashboard is ready.\n\nOpen it (one tap, no password): ${oneTap}\n\nIf that link has expired, request a fresh one here: ${fallback}\n\nOlabode`,
-    html: `<div style="font-family:system-ui,sans-serif;max-width:520px;color:#141413;line-height:1.55">
-<h2 style="font-weight:600">Your 2027 dashboard is ready</h2>
-<p>${hi}</p>
-<p>Thank you for getting <strong>The 2027 Life Playbook</strong>. One tap signs you in, and you can set up your Big 3 in a couple of minutes.</p>
-<p><a href="${oneTap}" style="display:inline-block;padding:12px 22px;background:#141413;color:#faf9f5;text-decoration:none;border-radius:8px;font-weight:600">Open my dashboard</a></p>
-<p style="color:#5e5d59;font-size:14px">Link expired? <a href="${fallback}">Get a fresh one</a>. Use the email this message came to.</p>
-<p>Olabode</p></div>`,
+    heading: 'Your 2027 dashboard is ready',
+    intro: 'Thank you for getting The 2027 Life Playbook. One tap signs you in, and you can download your personal copy and set up your Big 3 in a couple of minutes.',
+    button: 'Open my dashboard',
   });
 }
 

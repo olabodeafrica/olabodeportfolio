@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
-import { joinWaitlistAction, loginLinkAction, loginPasswordAction, registerAction, type FormState } from '@/app/2027/actions';
+import { joinWaitlistAction, loginLinkAction, loginPasswordAction, registerAction, verifyCodeAction, type FormState } from '@/app/2027/actions';
 import { SELAR_URL } from '@/lib/playbook-config';
 
 const initial: FormState = {};
@@ -15,21 +15,32 @@ function Error({ message }: { message?: string }) {
   return message ? <p className="pb-error" role="alert">{message}</p> : null;
 }
 
-function CheckEmail({ email, what }: { email?: string; what: string }) {
+function CheckEmail({ email, what, next, retryHref }: { email?: string; what: string; next?: string; retryHref: string }) {
+  const [state, action, pending] = useActionState(verifyCodeAction, initial);
   return (
     <div className="pb-notice" role="status">
       <h2>Check your email</h2>
       <p>
-        If everything matches, a {what} link is on its way{email ? <> to <strong>{email}</strong></> : null}. Open it on this
-        device. It can take a minute, and it may land in spam or Promotions.
+        We have sent a {what} email{email ? <> to <strong>{email}</strong></> : null}. Tap the button inside, or type the code
+        below. It can take a minute, and it may land in spam or Promotions.
       </p>
+      <form action={action} className="pb-form pb-code">
+        <input type="hidden" name="email" value={email ?? ''} />
+        <input type="hidden" name="next" value={next ?? ''} />
+        {state.error && <p className="pb-error" role="alert">{state.error}</p>}
+        <label>Code from the email
+          <input name="code" inputMode="numeric" pattern="[0-9]*" maxLength={10} autoComplete="one-time-code" placeholder="Type the code" required />
+        </label>
+        <button className="pb-btn pb-btn--primary" disabled={pending}>{pending ? 'Checking…' : 'Sign in with the code'}</button>
+      </form>
+      <p className="pb-fine">Nothing arrived? <Link href={retryHref}>Send it again</Link>.</p>
     </div>
   );
 }
 
 export function RegisterForm({ defaultEmail }: { defaultEmail?: string }) {
   const [state, action, pending] = useActionState(registerAction, initial);
-  if (state.sent) return <CheckEmail email={state.email} what="sign-in" />;
+  if (state.sent) return <CheckEmail email={state.email} what="sign-in" next={state.next} retryHref={`/2027/register?email=${encodeURIComponent(state.email ?? '')}`} />;
   return (
     <form action={action} className="pb-form" noValidate>
       <Error message={state.error} />
@@ -64,7 +75,7 @@ export function LoginForm({ next }: { next?: string }) {
   const [linkState, linkAction, linkPending] = useActionState(loginLinkAction, initial);
   const [pwState, pwAction, pwPending] = useActionState(loginPasswordAction, initial);
 
-  if (mode === 'link' && linkState.sent) return <CheckEmail email={linkState.email} what="sign-in" />;
+  if (mode === 'link' && linkState.sent) return <CheckEmail email={linkState.email} what="sign-in" next={linkState.next} retryHref="/2027/login" />;
   return (
     <>
       {mode === 'link' ? (
