@@ -73,7 +73,7 @@ export default async function Dashboard() {
         <div className="pb-cta">
           <div>
             <strong>Your Playbook PDF</strong>
-            <span>Your personal copy, ready to fill in.</span>
+            <span>Your personal copy, ready to fill in. It takes about 10 seconds to prepare.</span>
           </div>
           <a href="/2027/api/my-playbook" className="pb-btn pb-btn--sm" download>Download my Playbook</a>
         </div>
