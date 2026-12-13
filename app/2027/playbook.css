@@ -230,6 +230,8 @@
 .pb-dash__h { font-size: 1.35rem; margin: 2rem 0 0.9rem; }
 .pb-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.15rem; margin-top: 1rem; }
 .pb-cta div { display: grid; }
+.pb-cta--narrow { max-width: 36rem; margin-bottom: 0.5rem; }
+.pb-skip { max-width: 36rem; margin: 0.25rem 0 1.5rem; }
 .pb-cta span { font-size: 0.9rem; color: var(--ink-soft); }
 .pb-cta.is-sunday { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 .pb-cta.is-sunday span { color: var(--inverse-ink-2); }

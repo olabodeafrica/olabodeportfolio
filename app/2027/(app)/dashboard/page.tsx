@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import DownloadCard from '@/components/playbook/DownloadCard';
 import HabitGrid from '@/components/playbook/HabitGrid';
 import Sparkline from '@/components/playbook/Sparkline';
 import { requireMember } from '@/lib/playbook/access';
@@ -18,7 +19,27 @@ function fmt(n: number, unit: string) {
 }
 
 export default async function Dashboard() {
-  const { user, profile } = await requireMember();
+  // Buyers can use the page (and download the PDF) before they finish setting up.
+  const { user, profile } = await requireMember({ onboarded: false });
+  if (!profile.onboarded_at) {
+    const first = (profile.name ?? '').trim().split(/\s+/)[0];
+    return (
+      <>
+        <header className="pb-dash__head">
+          <p className="pb-eyebrow">Your 2027 dashboard</p>
+          <h1>{first ? `Welcome, ${first}.` : 'Welcome.'}</h1>
+        </header>
+        <DownloadCard />
+        <div className="pb-cta">
+          <div>
+            <strong>Set up your dashboard</strong>
+            <span>About 3 minutes: your word for 2027, your Big 3 and your habits. Do it now, or come back whenever you like.</span>
+          </div>
+          <Link href="/2027/onboarding" className="pb-btn pb-btn--primary">Set up my dashboard</Link>
+        </div>
+      </>
+    );
+  }
   const sb = await pbUserClient();
   const today = todayInZone(profile.timezone);
   const week = currentWeek(today);
@@ -69,15 +90,7 @@ export default async function Dashboard() {
         </Link>
       </div>
 
-      {process.env.PLAYBOOK_STAMP_SECRET && (
-        <div className="pb-cta">
-          <div>
-            <strong>Your Playbook PDF</strong>
-            <span>Your personal copy, ready to fill in. It takes about 10 seconds to prepare.</span>
-          </div>
-          <a href="/2027/api/my-playbook" className="pb-btn pb-btn--sm" download>Download my Playbook</a>
-        </div>
-      )}
+      <DownloadCard />
 
       <section aria-labelledby="big3">
         <h2 id="big3" className="pb-dash__h">Big 3</h2>
