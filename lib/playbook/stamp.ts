@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, rgb } from 'pdf-lib';
+import { ParseSpeeds, PDFDocument, rgb } from 'pdf-lib';
 
 /** "ada.obi@gmail.com" → "a***@g***.com": enough for the owner to recognise, not enough to harvest. */
 export function maskEmail(email: string): string {
@@ -38,7 +38,7 @@ const font = () => (fontBytes ??= readFileSync(path.join(process.cwd(), 'lib', '
  * The master's own footer sits at y≈19 and spans x 40–538, so the stamp goes below it at y=7.
  */
 export async function stampPdf(master: Uint8Array, o: { line: string; copyId: string; version: string }): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(master, { updateMetadata: false });
+  const doc = await PDFDocument.load(master, { updateMetadata: false, parseSpeed: ParseSpeeds.Fastest }); // default yields to the event loop every 100 objects
   doc.registerFontkit(fontkit);
   const f = await doc.embedFont(font(), { subset: true });
   const text = `${o.line} · Copy ${o.copyId}`;

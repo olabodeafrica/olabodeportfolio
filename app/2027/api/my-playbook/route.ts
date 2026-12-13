@@ -15,7 +15,11 @@ const MASTER_PATH = process.env.PLAYBOOK_MASTER_PATH || 'master/The-2027-Life-Pl
 let masterCache: { version: string; bytes: Uint8Array } | null = null;
 
 export async function GET() {
+  const marks: [string, number][] = [];
+  let t0 = Date.now();
+  const mark = (n: string) => { marks.push([n, Date.now() - t0]); t0 = Date.now(); };
   const { user, activated } = await getAccess();
+  mark('auth');
   if (!user || !activated) return new NextResponse('Please sign in with the email you bought with.', { status: 401 });
 
   const secret = process.env.PLAYBOOK_STAMP_SECRET;
@@ -24,6 +28,7 @@ export async function GET() {
     return new NextResponse('That is a lot of downloads in an hour. Please try again later.', { status: 429, headers: { 'Retry-After': '3600' } });
   }
 
+  mark('limit');
   const db = pbAdminClient();
   const version = process.env.PLAYBOOK_MASTER_VERSION || '1';
   if (!masterCache || masterCache.version !== version) {
@@ -34,6 +39,7 @@ export async function GET() {
     }
     masterCache = { version, bytes: new Uint8Array(await data.arrayBuffer()) };
   }
+  mark('master');
 
   const { data: purchase } = await db.from('pb_purchases').select('id, name, email, order_id').eq('activated_user_id', user.id).maybeSingle();
   const admin: boolean = isAdmin(user);
@@ -43,6 +49,7 @@ export async function GET() {
   const name = purchase?.name || profile?.name || (user.email ?? '').split('@')[0];
   const email = purchase?.email || user.email || '';
   const orderId = purchase?.order_id ?? (admin ? 'ADMIN' : null);
+  mark('lookup');
   const id = copyId(secret, { userId: user.id, orderId, version });
 
   let pdf: Uint8Array;
@@ -53,6 +60,7 @@ export async function GET() {
     return new NextResponse('Could not prepare your copy. Please try again.', { status: 500 });
   }
 
+  mark('stamp');
   await db.from('pb_download_log').insert({ user_id: user.id, purchase_id: purchase?.id ?? null, master_version: version, copy_id: id });
 
   const slug = String(name).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'Buyer';
@@ -62,6 +70,7 @@ export async function GET() {
       'Content-Disposition': `attachment; filename="The-2027-Life-Playbook-${slug}.pdf"`,
       'Cache-Control': 'private, no-store',
       'X-Robots-Tag': 'noindex',
+      'Server-Timing': marks.map(([n, ms]) => `${n};dur=${ms}`).join(', '),
     },
   });
 }
