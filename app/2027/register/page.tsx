@@ -8,10 +8,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/2027/register' },
 };
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ email?: string }> }) {
+  const { email } = await searchParams;
   return (
     <PbAuthPage title="Activate your dashboard" lede="Use the email you bought with, or an order code if I sent you one. We will email you a link to confirm it is you.">
-      <RegisterForm />
+      <RegisterForm defaultEmail={email?.slice(0, 254)} />
     </PbAuthPage>
   );
 }

@@ -84,7 +84,7 @@ This creates `content/blog/<slug>.mdx` as a **draft**, plus `public/blog/<slug>/
 
 ## The 2027 Life Playbook (`/2027`)
 
-Landing page and companion web app for the 177-page Playbook PDF sold on Selar. Public: `/2027`, `/2027/privacy`, `/2027/register`, `/2027/login`.
+Landing page and companion web app for the 178-page Playbook PDF sold on Selar. Public: `/2027`, `/2027/privacy`, `/2027/register`, `/2027/login`.
 Buyers only: `/2027/onboarding`, `/2027/dashboard`, `/2027/week/[n]`, `/2027/settings`. You only: `/2027/admin`.
 
 Logic that must stay exact is in `lib/playbook-calendar.ts` (weeks, sprints, review weeks) and `lib/playbook/metrics.ts` (progress, forgiving streak, Fresh Start), both unit-tested: `npm test`.
@@ -99,7 +99,9 @@ Logic that must stay exact is in `lib/playbook-calendar.ts` (weeks, sprints, rev
    (New users are sent on to onboarding automatically.) Skip this and links still work, but only in the browser that asked for them. These templates are shared with the rest of the Supabase project, so check the admin's own emails still read sensibly.
 5. **Sign-in emails** are sent by Supabase through whatever SMTP you configured under *Authentication → SMTP*.
 6. **Reminder emails** are sent by the app itself. Set `SMTP_USER` and `SMTP_PASS` (a Gmail *App Password*, not your login password).
-7. **Reminder schedule.** Vercel Hobby only runs daily crons, so `.github/workflows/playbook-reminders.yml` calls the endpoint every 15 minutes. Add the GitHub secret `PLAYBOOK_REMINDERS_URL` (`https://www.olabode.africa/api/2027/reminders`); `CRON_SECRET` is shared with the existing sync workflow.
+7. **Delivery migration + master PDF.** Run `supabase/migrations/20261213_playbook_delivery.sql` in the SQL editor (adds sale details, the sync log and the download log). Then upload the clean master to the **private** `playbook` bucket: `npm run upload:playbook` (uses `.env.local`; pass another path to upload a new edition, and bump `PLAYBOOK_MASTER_VERSION`). Never make the bucket public.
+8. **Delivery env vars** (also in Vercel): `PLAYBOOK_STAMP_SECRET` (random, keys the fingerprint on each stamped copy; don't change it once copies are out), `PLAYBOOK_MASTER_VERSION`, optional `PLAYBOOK_PRODUCT_MATCH` (default `2027 life playbook`).
+9. **Reminder schedule.** Vercel Hobby only runs daily crons, so `.github/workflows/playbook-reminders.yml` calls the endpoint every 15 minutes. Add the GitHub secret `PLAYBOOK_REMINDERS_URL` (`https://www.olabode.africa/api/2027/reminders`); `CRON_SECRET` is shared with the existing sync workflow.
 
 ### Activating buyers
 
@@ -110,6 +112,19 @@ Recommended: Zapier as the main route, a weekly CSV import as a safety net, code
 - **CSV import (manual).** `/2027/admin` → *Import Selar sales* → upload the sales CSV. Needs an email column; name, order id and date columns are matched loosely by header. Rows are upserted by email, so re-importing is safe. Skipped rows are listed with the reason. Buyers who try to activate before the next import land on the waitlist page.
 - **Order code (one-off).** `/2027/admin` → *Order codes* → generate, then send it to one buyer yourself (e.g. they paid with another email, a gift, a support request). Codes look like `PLAY-7K2F-9QX4`, are shown once, stored only as hashes, and work for **one** person. Don't paste a code into the Selar delivery message: every buyer gets that message, and only the first could use it.
 - **Zapier (automatic, recommended).** Trigger: Selar → *New Sale*. Action: Webhooks by Zapier → *POST* to `https://www.olabode.africa/api/2027/webhook/purchase`, header `Authorization: Bearer $PLAYBOOK_WEBHOOK_SECRET` and JSON `{ "email", "name", "order_id", "purchased_at" }` mapped from the Selar fields. Repeated deliveries are safe (upsert by email). An `x-playbook-signature` HMAC-SHA256 header is also accepted. Zapier webhooks need a plan that includes them.
+
+### Selar sales and activation emails
+
+`POST /api/2027/webhook/purchase` records a sale and emails the buyer an **"Activate your 2027 dashboard"** message with a one-tap sign-in link (works in any browser; a plain register link is included in case it has expired). It accepts JSON or form data, reads Selar's undocumented field names defensively (buyer email is the only required field; name, order id, product, amount and date are used if present), ignores sales of other products (`PLAYBOOK_PRODUCT_MATCH`), and never emails the same buyer twice. Authenticate with one of: `?secret=<PLAYBOOK_WEBHOOK_SECRET>` in the URL (for Selar's own webhook box), `Authorization: Bearer <secret>` (Zapier), or an `x-playbook-signature` HMAC.
+
+- **Selar's own webhook** (if your account has the setting): add `https://www.olabode.africa/api/2027/webhook/purchase?secret=<PLAYBOOK_WEBHOOK_SECRET>`. Make one test purchase and look at `/2027/admin` → *Sales sync log*: if the buyer shows as "No valid buyer email", Selar's field names differ; send me the payload shown by your provider and the parser gets a new key.
+- **Zapier** as described above, if Selar has no webhook box. The secret in a URL appears in Vercel's request logs; the Bearer header does not.
+- Selar has no public API documentation, so there is no polling job. `SELAR_API_KEY` is not used; don't add it anywhere.
+- `/2027/admin` shows buyers, activations, the last sync time and the latest webhook/CSV events (emails are stored masked).
+
+### Stamped personal copies
+
+Dashboard → **Download my Playbook** (`GET /2027/api/my-playbook`, Node runtime). It signs the buyer in, rate-limits to 5 downloads an hour, fetches the master from the private bucket, prints `Licensed to <name> · <masked email> · Order <id> · Copy <fingerprint>` at the foot of every page except the cover (below the existing footer, in Noto Sans so names like Ọlábọ̀dé print correctly), keeps all 7,669 fillable fields, and records the fingerprint in `pb_download_log`. If a copy leaks, the fingerprint on it identifies whose it was. Uses `pdf-lib@1.17.1` and `@pdf-lib/fontkit@1.1.1`; `lib/fonts/NotoSans-Regular.ttf` is under the SIL Open Font License.
 
 ### Reminders
 

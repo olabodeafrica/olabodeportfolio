@@ -4,6 +4,7 @@ import { isAdmin } from '@/lib/admin-auth';
 import { generateCode, hashCode } from '@/lib/playbook/codes';
 import { parseSelarCsv } from '@/lib/playbook/csv';
 import { pbAdminClient, pbUserClient } from '@/lib/playbook/db';
+import { logSync } from '@/lib/playbook/sales';
 
 export type ImportState = { error?: string; imported?: number; skipped?: { line: number; reason: string }[]; headers?: string[] };
 export type CodesState = { error?: string; codes?: string[] };
@@ -36,6 +37,7 @@ export async function importCsvAction(_prev: ImportState, form: FormData): Promi
       else imported++;
     }
   }
+  await logSync(pbAdminClient(), 'csv', imported ? 'ok' : 'failed', `CSV import: ${imported} imported, ${skipped.length} skipped`);
   return { imported, skipped, headers };
 }
 

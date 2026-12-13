@@ -27,7 +27,7 @@ function CheckEmail({ email, what }: { email?: string; what: string }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ defaultEmail }: { defaultEmail?: string }) {
   const [state, action, pending] = useActionState(registerAction, initial);
   if (state.sent) return <CheckEmail email={state.email} what="sign-in" />;
   return (
@@ -37,7 +37,7 @@ export function RegisterForm() {
         <input name="name" autoComplete="given-name" required maxLength={80} />
       </label>
       <label>Email you used to buy
-        <input name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={state.email} />
+        <input name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={state.email ?? defaultEmail} />
       </label>
       <details className="pb-more">
         <summary>I have an order code instead</summary>

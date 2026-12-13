@@ -69,6 +69,16 @@ export default async function Dashboard() {
         </Link>
       </div>
 
+      {process.env.PLAYBOOK_STAMP_SECRET && (
+        <div className="pb-cta">
+          <div>
+            <strong>Your Playbook PDF</strong>
+            <span>Your personal copy, ready to fill in.</span>
+          </div>
+          <a href="/2027/api/my-playbook" className="pb-btn pb-btn--sm" download>Download my Playbook</a>
+        </div>
+      )}
+
       <section aria-labelledby="big3">
         <h2 id="big3" className="pb-dash__h">Big 3</h2>
         <div className="pb-goals">

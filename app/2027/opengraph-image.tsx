@@ -8,7 +8,7 @@ export default function Image() {
   return renderOgCard({
     eyebrow: 'Plan it. Live it. Track it.',
     title: 'The 2027 Life Playbook',
-    footer: '177-page fillable planner + weekly dashboard',
+    footer: '178-page fillable planner + weekly dashboard',
     section: 'olabode.africa/2027',
   });
 }

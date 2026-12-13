@@ -10,9 +10,11 @@
     "new-post": "node scripts/new-post.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "test": "vitest run",
-    "seed:playbook": "node --env-file=.env.local scripts/seed-playbook-test.mjs"
+    "seed:playbook": "node --env-file=.env.local scripts/seed-playbook-test.mjs",
+    "upload:playbook": "node --env-file=.env.local scripts/upload-master-playbook.mjs"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.103.3",
     "@types/papaparse": "^5.5.2",
@@ -22,6 +24,7 @@
     "next-mdx-remote": "^6.0.0",
     "nodemailer": "^7.0.13",
     "papaparse": "^5.5.3",
+    "pdf-lib": "1.17.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "remark-gfm": "^4.0.1"

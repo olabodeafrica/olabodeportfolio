@@ -23,6 +23,7 @@ export default async function PlaybookAdmin() {
     count(db.from('pb_activation_codes').select('id', head).is('used_at', null)),
     count(db.from('pb_waitlist').select('id', head)),
   ]);
+  const { data: lastSync } = await db.from('pb_sync_log').select('source, status, detail, created_at').order('created_at', { ascending: false }).limit(8);
   const { data: recent } = await db.from('pb_purchases').select('email, name, source, purchased_at, activated_user_id').order('created_at', { ascending: false }).limit(15);
 
   return (
@@ -36,6 +37,9 @@ export default async function PlaybookAdmin() {
           <div><dt>Unused codes</dt><dd>{codesLeft}</dd></div>
           <div><dt>Waitlist</dt><dd>{waitlist}</dd></div>
         </dl>
+        <p className="pb-fine">
+          Last sale sync: {lastSync?.[0] ? new Date(lastSync[0].created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }) + ' (Lagos)' : 'nothing received yet'}
+        </p>
 
         <h2 className="pb-auth__sub">Import Selar sales</h2>
         <p className="pb-auth__lede">Upload the sales CSV. Rows are matched on email, so re-uploading the same file is safe.</p>
@@ -44,6 +48,14 @@ export default async function PlaybookAdmin() {
         <h2 className="pb-auth__sub">Order codes</h2>
         <p className="pb-auth__lede">One-time codes to send a buyer personally (a different email, a gift, a support case). Each works for one person, so never paste one into the Selar delivery message.</p>
         <CodesForm />
+
+        <h2 className="pb-auth__sub">Sales sync log</h2>
+        <ul className="pb-fine pb-recent">
+          {(lastSync ?? []).map((l, i) => (
+            <li key={i}>{new Date(l.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Lagos' })} · {l.source} · {l.status} · {l.detail}</li>
+          ))}
+          {!lastSync?.length && <li>No webhook or import activity yet.</li>}
+        </ul>
 
         <h2 className="pb-auth__sub">Latest buyers</h2>
         <ul className="pb-fine pb-recent">

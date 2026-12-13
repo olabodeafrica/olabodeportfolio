@@ -40,7 +40,7 @@ const DASH = [
 ];
 
 const FAQ = [
-  { q: 'Is this a physical book?', a: 'No. It is a digital download: a 177-page fillable PDF, delivered by Selar after you pay.' },
+  { q: 'Is this a physical book?', a: 'No. It is a digital download: a 178-page fillable PDF, delivered by Selar after you pay.' },
   { q: 'Does it work on my phone?', a: 'Yes. Open the PDF in a reader that supports forms, such as Adobe Acrobat Reader, on your phone or computer. The dashboard is built phone-first and can be added to your home screen.' },
   { q: 'I am outside Nigeria. Is it still useful?', a: 'Yes. The Nigerian holidays are marked for those who need them, and everything else is universal. In the dashboard you can set your own currency and time zone. Selar shows the payment options available in your country at checkout.' },
   { q: 'It is already February (or later). Is it too late?', a: 'No. Start with the current week and skip the past. The Playbook runs on weekly resets, not a perfect January. If you step away for a while, the dashboard welcomes you back without a list of missed weeks.' },
@@ -83,7 +83,7 @@ export default function PlaybookLanding() {
                 <h1 id="hero-title">{PB_TITLE}</h1>
                 <p className="pb-hero__tag">{PB_TAGLINE}</p>
                 <p className="pb-hero__lede">
-                  A 177-page fillable planner, plus a private dashboard that tracks your Big 3 goals,
+                  A 178-page fillable planner, plus a private dashboard that tracks your Big 3 goals,
                   habit streaks and a 15-minute weekly check-in all year.
                 </p>
                 <div className="pb-hero__cta">
@@ -107,7 +107,7 @@ export default function PlaybookLanding() {
                     priority
                   />
                 </span>
-                <figcaption>177-page fillable PDF</figcaption>
+                <figcaption>178-page fillable PDF</figcaption>
               </figure>
             </div>
             <span className="pb-kente pb-kente--lg" aria-hidden="true" />

@@ -4,7 +4,7 @@ export const PB_PATH = '/2027';
 export const PB_TITLE = 'The 2027 Life Playbook';
 export const PB_TAGLINE = 'Plan it. Live it. Track it.';
 export const PB_DESCRIPTION =
-  'A 177-page fillable planner for 2027, plus a private dashboard that tracks your Big 3 goals, habit streaks and a 15-minute weekly check-in. Built for Nigeria, useful anywhere.';
+  'A 178-page fillable planner for 2027, plus a private dashboard that tracks your Big 3 goals, habit streaks and a 15-minute weekly check-in. Built for Nigeria, useful anywhere.';
 
 /** Where "Get the Playbook" goes. Override per environment with NEXT_PUBLIC_SELAR_URL. */
 export const SELAR_URL = process.env.NEXT_PUBLIC_SELAR_URL || 'https://selar.com/2027-life-playbook';
