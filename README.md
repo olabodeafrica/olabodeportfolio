@@ -140,6 +140,10 @@ npm run stamp:playbook -- master.pdf --csv selar-sales.csv stamped/     # a whol
 
 Footers and fingerprints discourage sharing and identify a leak; no PDF can be made impossible to copy.
 
+### Clickable boxes in the master PDF
+
+Some boxes in the master were only *drawn*, with no form field on them, so tapping did nothing: the 50-box debt payoff tracker, the "Progress on my Big 3" boxes on the four sprint review pages, and the 1-5 energy circles on every weekly page. `npm run fix:playbook-boxes -- master.pdf fixed.pdf` finds such boxes from the page geometry and adds real fields (progress boxes tick to a green fill; each energy row is one radio group, click again to clear). It skips example pages (no fields), never changes the original, and `--dry` only reports. Run it on any newly exported master, then `npm run upload:playbook -- fixed.pdf`. The download route picks up a new master within 10 minutes. **Re-upload the fixed PDF to Selar too**, for buyers who get the file directly.
+
 ### Reminders
 
 `POST /api/2027/reminders` (Bearer `CRON_SECRET`). Add `?dry=1`, or set `PLAYBOOK_REMINDERS_DRY_RUN=true`, to list who *would* be emailed without sending or logging anything (the GitHub workflow's "Run workflow" button defaults to dry). A reminder is due from the user's chosen time until 60 minutes later, in their own time zone, to tolerate GitHub starting runs late. `pb_reminder_log` has one row per user per week, claimed before sending, so overlapping runs can't double-send. Nothing is sent before onboarding is finished, without consent, after unsubscribing, or outside the Playbook year.

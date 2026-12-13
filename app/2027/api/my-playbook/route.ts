@@ -13,7 +13,9 @@ export const maxDuration = 30;
 export const dynamic = 'force-dynamic';
 
 const MASTER_PATH = process.env.PLAYBOOK_MASTER_PATH || 'master/The-2027-Life-Playbook-by-Olabode-Ogunfuye.pdf';
-let masterCache: { version: string; bytes: Uint8Array } | null = null;
+// Re-fetched every 10 minutes (or when PLAYBOOK_MASTER_VERSION changes), so uploading a corrected master takes effect without a redeploy.
+let masterCache: { version: string; bytes: Uint8Array; at: number } | null = null;
+const MASTER_TTL_MS = 10 * 60 * 1000;
 
 export async function GET() {
   const marks: [string, number][] = [];
@@ -33,13 +35,13 @@ export async function GET() {
 
   const db = pbAdminClient();
   const version = process.env.PLAYBOOK_MASTER_VERSION || '1';
-  if (!masterCache || masterCache.version !== version) {
+  if (!masterCache || masterCache.version !== version || Date.now() - masterCache.at > MASTER_TTL_MS) {
     const { data, error } = await db.storage.from('playbook').download(MASTER_PATH);
     if (error || !data) {
       console.error('[playbook] master PDF missing', error?.message);
       return new NextResponse('The Playbook file is not available right now. Please email Olabode.', { status: 503 });
     }
-    masterCache = { version, bytes: new Uint8Array(await data.arrayBuffer()) };
+    masterCache = { version, bytes: new Uint8Array(await data.arrayBuffer()), at: Date.now() };
   }
   mark('master');
 
