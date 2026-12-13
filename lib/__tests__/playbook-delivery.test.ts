@@ -1,42 +1,65 @@
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { isPlaybookSale, parseBody, parseSale } from '../playbook/selar';
-import { copyId, maskEmail, stampLine, stampPdf } from '../playbook/stamp';
+import { fingerprint, maskEmail, personalFileName, shortName, stampColourFor, stampLine, stampPlaybook } from '../playbook/stamp';
 
-describe('maskEmail / stampLine', () => {
-  it('masks the address', () => {
-    expect(maskEmail('Ada.Obi@Gmail.com')).toBe('a***@g***.com');
-    expect(maskEmail('x@mail.co.uk')).toBe('x***@m***.uk');
+describe('maskEmail / names / stampLine', () => {
+  it('masks the address but keeps it recognisable', () => {
+    expect(maskEmail('Ada.Obi@Gmail.com')).toBe('ada***@gmail.com');
+    expect(maskEmail('xy@mail.co.uk')).toBe('x***@mail.co.uk');
     expect(maskEmail('nonsense')).toBe('***');
   });
+  it('shortens names and builds a safe file name', () => {
+    expect(shortName('Chidinma Okafor')).toBe('Chidinma O.');
+    expect(shortName('Madonna')).toBe('Madonna');
+    expect(personalFileName('Ọlábọ̀dé Ṣeun Adéṣínà')).toBe('The-2027-Life-Playbook-by-Olabode-Ogunfuye-for-Olabode-A.pdf');
+    expect(personalFileName('')).toBe('The-2027-Life-Playbook-by-Olabode-Ogunfuye.pdf');
+  });
   it('builds the licence line', () => {
-    expect(stampLine({ name: 'Ada  Obi', email: 'ada@gmail.com', orderId: 'ORD-42' })).toBe('Licensed to Ada Obi · a***@g***.com · Order ORD-42');
-    expect(stampLine({})).toBe('Licensed to the buyer');
+    expect(stampLine({ name: 'Ada  Obi', email: 'ada@gmail.com', orderId: 'ORD-42' })).toBe('Licensed to Ada Obi · a***@gmail.com · Order ORD-42 · Personal use only');
+    expect(stampLine({})).toBe('Licensed to the buyer · Personal use only');
   });
   it('clips very long names', () => {
-    expect(stampLine({ name: 'A'.repeat(100) }).length).toBeLessThan(60);
+    expect(stampLine({ name: 'A'.repeat(100) }).length).toBeLessThan(80);
   });
 });
 
-describe('copyId', () => {
-  const base = { userId: 'u1', orderId: 'o1', version: '1' };
-  it('is stable, keyed and 10 hex chars', () => {
-    expect(copyId('s', base)).toBe(copyId('s', base));
-    expect(copyId('s', base)).toMatch(/^[0-9A-F]{10}$/);
-    expect(copyId('s', base)).not.toBe(copyId('other', base));
-    expect(copyId('s', base)).not.toBe(copyId('s', { ...base, version: '2' }));
-    expect(copyId('s', base)).not.toBe(copyId('s', { ...base, userId: 'u2' }));
+describe('fingerprint', () => {
+  const b = { email: 'Ada@Gmail.com', orderId: 'o1' };
+  it('is stable, keyed, case-insensitive on email, and formatted OLB-XXXXXXXXXXXX', () => {
+    expect(fingerprint('s', b)).toBe(fingerprint('s', { email: ' ada@gmail.com ', orderId: 'o1' }));
+    expect(fingerprint('s', b)).toMatch(/^OLB-[0-9A-F]{12}$/);
+    expect(fingerprint('s', b)).not.toBe(fingerprint('other', b));
+    expect(fingerprint('s', b)).not.toBe(fingerprint('s', { ...b, orderId: 'o2' }));
+    expect(fingerprint('s', b)).not.toBe(fingerprint('s', { ...b, email: 'bob@gmail.com' }));
   });
 });
 
-describe('stampPdf', () => {
-  it('keeps every page and stamps names with diacritics', async () => {
+describe('stampColourFor', () => {
+  const same = (a: { red: number; green: number; blue: number }, b: { red: number; green: number; blue: number }) => a.red === b.red && a.green === b.green && a.blue === b.blue;
+  const ink = stampColourFor(null);
+  it('keeps the muted ink on cream pages', () => {
+    expect(same(stampColourFor([0.984, 0.965, 0.933]), ink)).toBe(true);
+  });
+  it('switches to light text on navy, and dark text on saffron', () => {
+    const navy = stampColourFor([0.118, 0.165, 0.227]);
+    expect(navy.red).toBeGreaterThan(0.8);
+    const saffron = stampColourFor([0.788, 0.541, 0.071]);
+    expect(saffron.red).toBeLessThan(0.3);
+  });
+});
+
+describe('stampPlaybook', () => {
+  it('stamps every page including the cover, keeps the page count, and records the fingerprint', async () => {
     const src = await PDFDocument.create();
     for (let i = 0; i < 4; i++) src.addPage([595, 842]);
-    const out = await stampPdf(await src.save(), { line: stampLine({ name: 'Ọlábọ̀dé Ṣeun', email: 'o@x.com', orderId: 'A1' }), copyId: 'ABC123DEF4', version: '1' });
-    const doc = await PDFDocument.load(out);
+    const { pdf, fingerprint: fp } = await stampPlaybook(await src.save(), { name: 'Ọlábọ̀dé Ṣeun', email: 'olabode@x.com', orderId: 'A1' }, { secret: 'k', version: '2' });
+    const doc = await PDFDocument.load(pdf);
     expect(doc.getPageCount()).toBe(4);
-    expect(doc.getSubject()).toContain('ABC123DEF4');
+    expect(fp).toMatch(/^OLB-[0-9A-F]{12}$/);
+    expect(doc.getSubject()).toContain('Master 2');
+    expect(doc.getKeywords()).toContain(fp);
+    expect(doc.getTitle()).toContain('licensed to');
   });
 });
 

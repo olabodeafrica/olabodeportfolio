@@ -124,7 +124,21 @@ Recommended: Zapier as the main route, a weekly CSV import as a safety net, code
 
 ### Stamped personal copies
 
-Dashboard → **Download my Playbook** (`GET /2027/api/my-playbook`, Node runtime). It signs the buyer in, rate-limits to 5 downloads an hour, fetches the master from the private bucket, prints `Licensed to <name> · <masked email> · Order <id> · Copy <fingerprint>` at the foot of every page except the cover (below the existing footer, in Noto Sans so names like Ọlábọ̀dé print correctly), keeps all 7,669 fillable fields, and records the fingerprint in `pb_download_log`. If a copy leaks, the fingerprint on it identifies whose it was. Uses `pdf-lib@1.17.1` and `@pdf-lib/fontkit@1.1.1`; `lib/fonts/NotoSans-Regular.ttf` is under the SIL Open Font License.
+Dashboard → **Download my Playbook** (`GET /2027/api/my-playbook`, Node runtime) fetches the clean master from the private bucket and stamps it for that buyer, on demand (nothing personal is stored except the download log):
+
+- **Every page, cover included:** `Licensed to <name> · <ada***@gmail.com> · Order <id> · Personal use only`, below the master's own footer. The text colour is chosen per page from its actual background (muted ink on cream, light on navy/terracotta/green/blue/plum, navy on saffron), so a re-ordered or re-designed master stays readable with no page list to maintain.
+- **Hidden fingerprint** `OLB-XXXXXXXXXXXX` on every page (invisible text) and in the file properties. It is an HMAC of the buyer's email + order keyed with `PLAYBOOK_STAMP_SECRET`, so it can't be forged. To trace a leak: open the PDF's text search for `OLB-` (or File → Properties → Keywords) and match it in `/2027/admin` data (`pb_download_log.copy_id`) or in `fingerprints.csv`.
+- **File properties:** title, subject, keywords and author carry the buyer details; the download is named `The-2027-Life-Playbook-by-Olabode-Ogunfuye-for-Chidinma-O.pdf`.
+- All 7,669 fillable fields, links and bookmarks are kept. Fira Sans Medium (SIL OFL, `lib/fonts/`) matches the Playbook's type and covers Yoruba/Igbo/Hausa names (ọ, ẹ, ṣ, ń, ũ...). Limited to 5 downloads an hour per buyer.
+
+Stamp by hand (group sales, a buyer who asks, VIPs), with the same stamp and fingerprints as the website:
+
+```
+npm run stamp:playbook -- master.pdf "Chidinma Okafor" chidi@gmail.com SEL-48213 stamped/
+npm run stamp:playbook -- master.pdf --csv selar-sales.csv stamped/     # a whole Selar export; writes stamped/fingerprints.csv
+```
+
+Footers and fingerprints discourage sharing and identify a leak; no PDF can be made impossible to copy.
 
 ### Reminders
 
