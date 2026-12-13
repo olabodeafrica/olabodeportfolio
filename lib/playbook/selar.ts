@@ -38,6 +38,33 @@ function pick(flat: Flat, candidates: string[], opts: { exact?: boolean } = {}):
 
 const text = (v: string | number | null, max = 160) => (v == null ? null : String(v).trim().slice(0, max) || null);
 
+/** A bare `id` is the order's only if it is not the webhook event's own id (evt_…); fall back to data.id. */
+const bareId = (flat: Flat, paths: string[]): string | number | null => {
+  for (const p of paths) {
+    const v = flat[p];
+    if (v != null && String(v).trim() && !(typeof v === 'string' && /^evt_/i.test(v))) return v;
+  }
+  return null;
+};
+
+/** The event type a sender reports, e.g. "order.completed", "order.refunded", "checkout.abandoned". Null if none. */
+export function eventType(body: unknown): string | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  for (const k of ['event', 'type', 'event_type', 'event_name', 'topic']) if (typeof b[k] === 'string' && b[k]) return (b[k] as string).toLowerCase();
+  return null;
+}
+
+/** Only a completed order creates a purchase. No event field at all (Zapier, CSV-like senders) counts as a sale. */
+export const isSaleEvent = (type: string | null) => !type || /complet|paid|success|new[_.\s-]?sale|order[._-]?created/.test(type);
+
+/** Selar's "Send test" marks its event with test: true. */
+export function isTestEvent(body: unknown): boolean {
+  if (!body || typeof body !== 'object') return false;
+  const t = (body as Record<string, unknown>).test;
+  return t === true || t === 'true' || t === 1 || t === '1';
+}
+
 /** Accepts JSON or form-encoded bodies, as sent by Selar's webhook or by Zapier. Returns null without a valid buyer email. */
 export function parseSale(body: unknown): SelarSale | null {
   const flat = flatten(body);
@@ -59,7 +86,7 @@ export function parseSale(body: unknown): SelarSale | null {
   return {
     email,
     name,
-    orderId: text(pick(flat, ['order_id', 'orderid', 'order_reference', 'order_ref', 'order.id', 'order.reference', 'transaction_reference', 'transaction_id', 'txn_id', 'reference']) ?? pick(flat, ['id'], { exact: true }), 120),
+    orderId: text(pick(flat, ['order_id', 'orderid', 'order_reference', 'order_ref', 'order.id', 'order.reference', 'transaction_reference', 'transaction_id', 'txn_id', 'reference']) ?? bareId(flat, ['id', 'data.id', 'payload.id']), 120),
     product: text(pick(flat, ['product_name', 'product_title', 'product.name', 'product.title', 'item_name', 'items.0.name', 'product', 'item', 'title'])),
     amount: amount != null && Number.isFinite(amount) ? amount : null,
     currency: text(pick(flat, ['currency', 'currency_code']), 3)?.toUpperCase() ?? null,

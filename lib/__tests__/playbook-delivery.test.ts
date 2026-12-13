@@ -75,3 +75,78 @@ describe('isPlaybookSale', () => {
     expect(isPlaybookSale('Other thing', 'other, 2027 life playbook')).toBe(true);
   });
 });
+
+import { createHmac } from 'node:crypto';
+import { authenticateDelivery } from '../playbook/webhook';
+import { eventType, isSaleEvent, isTestEvent } from '../playbook/selar';
+
+describe('authenticateDelivery', () => {
+  const body = '{"event":"order.completed","data":{"customer":{"email":"a@b.com"}}}';
+  const shared = 'my-shared-secret';
+  const whsec = 'whsec_' + Buffer.from('0123456789abcdef0123456789abcdef').toString('base64');
+  const key = Buffer.from('0123456789abcdef0123456789abcdef');
+  const now = () => String(Math.floor(Date.now() / 1000));
+  const h = (o: Record<string, string>) => new Headers(o);
+
+  it('accepts the URL secret and Bearer secret', () => {
+    expect(authenticateDelivery(body, h({}), shared, [shared])).toMatchObject({ ok: true, via: 'url' });
+    expect(authenticateDelivery(body, h({ authorization: `Bearer ${shared}` }), null, [shared])).toMatchObject({ ok: true, via: 'bearer' });
+  });
+  it('rejects a wrong or missing secret', () => {
+    expect(authenticateDelivery(body, h({}), 'nope', [shared]).ok).toBe(false);
+    expect(authenticateDelivery(body, h({}), null, [shared]).ok).toBe(false);
+    expect(authenticateDelivery(body, h({}), shared, []).ok).toBe(false);
+  });
+  it('verifies Standard Webhooks signatures made with a whsec_ secret', () => {
+    const ts = now(), id = 'msg_1';
+    const sig = createHmac('sha256', key).update(`${id}.${ts}.${body}`).digest('base64');
+    expect(authenticateDelivery(body, h({ 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': `v1,${sig}` }), null, [whsec])).toMatchObject({ ok: true, via: 'signature' });
+    expect(authenticateDelivery(body + ' ', h({ 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': `v1,${sig}` }), null, [whsec]).ok).toBe(false);
+  });
+  it('verifies a plain HMAC of the body (hex, sha256= prefix) keyed with the secret text', () => {
+    const sig = createHmac('sha256', whsec).update(body).digest('hex');
+    expect(authenticateDelivery(body, h({ 'x-selar-signature': `sha256=${sig}` }), null, [whsec]).ok).toBe(true);
+  });
+  it('verifies Stripe-style timestamp.body signatures', () => {
+    const ts = now();
+    const sig = createHmac('sha256', shared).update(`${ts}.${body}`).digest('hex');
+    expect(authenticateDelivery(body, h({ 'x-signature': `t=${ts},v1=${sig}`, 'x-timestamp': ts }), null, [shared]).ok).toBe(true);
+  });
+  it('rejects a valid signature with a stale timestamp (replay)', () => {
+    const ts = String(Math.floor(Date.now() / 1000) - 3600);
+    const sig = createHmac('sha256', key).update(`m.${ts}.${body}`).digest('base64');
+    const r = authenticateDelivery(body, h({ 'webhook-id': 'm', 'webhook-timestamp': ts, 'webhook-signature': `v1,${sig}` }), null, [whsec]);
+    expect(r.ok).toBe(false);
+    expect(r.hint).toContain('stale');
+  });
+  it('rejects a signature made with the wrong secret and explains why, without leaking values', () => {
+    const sig = createHmac('sha256', 'other').update(body).digest('hex');
+    const r = authenticateDelivery(body, h({ 'x-selar-signature': sig }), 'bad-url-secret', [shared]);
+    expect(r.ok).toBe(false);
+    expect(r.hint).toContain('x-selar-signature');
+    expect(r.hint).not.toContain(sig);
+    expect(r.hint).not.toContain('bad-url-secret');
+  });
+});
+
+describe('event handling', () => {
+  it('reads the event type and decides what is a sale', () => {
+    expect(eventType({ event: 'order.completed' })).toBe('order.completed');
+    expect(eventType({ type: 'Order.Refunded' })).toBe('order.refunded');
+    expect(eventType({ email: 'a@b.com' })).toBeNull();
+    expect(isSaleEvent('order.completed')).toBe(true);
+    expect(isSaleEvent(null)).toBe(true);
+    expect(isSaleEvent('order.refunded')).toBe(false);
+    expect(isSaleEvent('checkout.abandoned')).toBe(false);
+  });
+  it('recognises Selar test events', () => {
+    expect(isTestEvent({ test: true })).toBe(true);
+    expect(isTestEvent({ test: 'true' })).toBe(true);
+    expect(isTestEvent({ test: false })).toBe(false);
+    expect(isTestEvent({})).toBe(false);
+  });
+  it('never takes the webhook event id as the order id', () => {
+    expect(parseSale({ id: 'evt_01m9pzry5dy2e8pwr8t245sbwd', data: { customer: { email: 'a@b.com' } } })?.orderId).toBeNull();
+    expect(parseSale({ id: 'evt_x', data: { order_id: 'ORD-9', customer: { email: 'a@b.com' } } })?.orderId).toBe('ORD-9');
+  });
+});
