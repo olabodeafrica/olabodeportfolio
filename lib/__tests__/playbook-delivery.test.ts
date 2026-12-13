@@ -173,3 +173,45 @@ describe('event handling', () => {
     expect(parseSale({ id: 'evt_x', data: { order_id: 'ORD-9', customer: { email: 'a@b.com' } } })?.orderId).toBe('ORD-9');
   });
 });
+
+import { GOAL_PRESETS, HABIT_IDEAS, REMINDER_TIMES, WORD_IDEAS } from '../playbook/onboarding-presets';
+import { formatValue, parseNumber } from '../playbook/format';
+import { LIFE_AREAS } from '../playbook-config';
+import { validateOnboarding } from '../playbook/onboarding';
+
+describe('onboarding presets', () => {
+  it('every area has ideas, and every idea passes the same validation the server runs', () => {
+    for (const a of LIFE_AREAS) expect(GOAL_PRESETS[a.id].length).toBeGreaterThan(0);
+    for (const [area, list] of Object.entries(GOAL_PRESETS)) {
+      for (const p of list) {
+        const r = validateOnboarding({
+          word: 'Courage', goals: [{ ...p, area, why: '' }], habits: [],
+          reminder: { day: 0, time: '18:00', timezone: 'Africa/Lagos', enabled: true },
+        });
+        expect(r.ok, `${area}: ${p.title}`).toBe(true);
+        expect(p.start).not.toBe(p.target);
+      }
+    }
+  });
+  it('habit and word ideas fit the limits and reminder times are valid', () => {
+    for (const h of HABIT_IDEAS) { expect(h.name.length).toBeLessThanOrEqual(80); expect(h.tiny.length).toBeLessThanOrEqual(140); expect(LIFE_AREAS.some(a => a.id === h.area)).toBe(true); }
+    for (const w of WORD_IDEAS) expect(w.length).toBeLessThanOrEqual(40);
+    for (const t of REMINDER_TIMES) expect(t.time).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
+  });
+});
+
+describe('number helpers', () => {
+  it('formats symbols in front and words after', () => {
+    expect(formatValue(500000, '₦')).toBe('₦500,000');
+    expect(formatValue(7.4, 'km')).toBe('7.4 km');
+    expect(formatValue(12, '')).toBe('12');
+  });
+  it('parses what people type', () => {
+    expect(parseNumber('1,200,000')).toBe(1200000);
+    expect(parseNumber(' ₦500000 ')).toBe(500000);
+    expect(parseNumber('75.5')).toBe(75.5);
+    expect(parseNumber('-3')).toBe(-3);
+    expect(Number.isNaN(parseNumber(''))).toBe(true);
+    expect(Number.isNaN(parseNumber('abc'))).toBe(true);
+  });
+});
